@@ -319,7 +319,9 @@ export function MailView({ mailboxId, threadId, search }: { mailboxId?: string; 
         if (!t.length) return;
         const mail = useMail.getState();
         const trashId = mail.roleId("trash");
-        const permanent = t.every((id) => trashId && mail.emails[id]?.mailboxIds[trashId]);
+        // "Select all matching" returns ids that were never loaded; they are
+        // all in the folder on screen, so that says whether they are in Trash.
+        const permanent = t.every((id) => trashId && (mail.emails[id] ? mail.emails[id].mailboxIds[trashId] : mail.list?.mailboxId === trashId));
         if (permanent || settings.confirmDelete) {
           // "message(s)" was doing the work a plural form should: every
           // language that inflects got a parenthesis instead of agreement.
