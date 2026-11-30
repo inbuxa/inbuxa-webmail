@@ -799,7 +799,7 @@ export const useContacts = create<ContactsState>((set, get) => ({
     const properties = ["id", "type", "name", "description", "email", "timeZone"];
     try {
       const res = await client.chain([
-        ["Principal/query", { accountId, limit: 1000 }, "q"],
+        ["Principal/query", { accountId, limit: Math.min(1000, client.maxObjectsInGet) }, "q"],
         ["Principal/get", { accountId, "#ids": { resultOf: "q", name: "Principal/query", path: "/ids" }, properties }, "g"],
       ]);
       const g = res.get("g")?.[0] as unknown as GetResponse<Principal>;

@@ -217,7 +217,7 @@ export const useFiles = create<FilesState>((set, get) => ({
     if (!accountId) return;
     try {
       const res = await client.chain([
-        ["FileNode/query", { accountId, filter: { nodeType: "directory" }, sort: [{ property: "name", isAscending: true }], limit: 1000 }, "q"],
+        ["FileNode/query", { accountId, filter: { nodeType: "directory" }, sort: [{ property: "name", isAscending: true }], limit: Math.min(1000, client.maxObjectsInGet) }, "q"],
         ["FileNode/get", { accountId, "#ids": { resultOf: "q", name: "FileNode/query", path: "/ids" }, properties: fileNodeProps() }, "g"],
       ]);
       const g = res.get("g")?.[0] as unknown as GetResponse<FileNode>;
@@ -243,7 +243,7 @@ export const useFiles = create<FilesState>((set, get) => ({
     try {
       const filter = parentId ? { parentId } : { isTopLevel: true };
       const res = await client.chain([
-        ["FileNode/query", { accountId, filter, sort: [{ property: "nodeType", isAscending: false }, { property: "name", isAscending: true }], limit: 1000 }, "q"],
+        ["FileNode/query", { accountId, filter, sort: [{ property: "nodeType", isAscending: false }, { property: "name", isAscending: true }], limit: Math.min(1000, client.maxObjectsInGet) }, "q"],
         ["FileNode/get", { accountId, "#ids": { resultOf: "q", name: "FileNode/query", path: "/ids" }, properties: fileNodeProps() }, "g"],
       ]);
       const q = res.get("q")?.[0] as unknown as QueryResponse;
