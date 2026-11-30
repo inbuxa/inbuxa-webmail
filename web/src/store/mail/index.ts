@@ -487,10 +487,34 @@ export const useMail = create<MailState>((set, get) => ({
   },
 
   async trash(ids) {
-    const { roleId, emails } = get();
+    const { accountId, roleId, emails } = get();
     const trashId = roleId("trash");
-    const inTrash = ids.filter((id) => (trashId && emails[id]?.mailboxIds[trashId]) || (roleId("junk") && emails[id]?.mailboxIds[roleId("junk")!]));
-    const toMove = ids.filter((id) => !inTrash.includes(id));
+    const junkId = roleId("junk");
+    /*
+     * "Select all matching" hands over ids that were never loaded, so their
+     * folders are not known here. Judged by the loaded ones alone, everything
+     * else was "moved" to Deleted Items: a no-op for mail already there, and
+     * for Junk a move instead of the delete it should be. Ask the server for
+     * just their folders rather than guess from the folder on screen, which
+     * would destroy mail that is only acted on while Deleted Items is open (a
+     * filter's discard run from settings, say).
+     */
+    const boxes: Record<Id, Record<Id, boolean>> = {};
+    for (const id of ids) if (emails[id]) boxes[id] = emails[id]!.mailboxIds;
+    const unknown = ids.filter((id) => !boxes[id]);
+    if (accountId && unknown.length && (trashId || junkId)) {
+      try {
+        const res = await Promise.all(
+          chunk(unknown, client.maxObjectsInGet).map((part) => client.call<GetResponse<Email>>("Email/get", { accountId, ids: part, properties: ["id", "mailboxIds"] })),
+        );
+        for (const r of res) for (const e of r.list) boxes[e.id] = e.mailboxIds;
+      } catch {
+        // Unknown stays unknown and goes to Deleted Items, as before: nothing is lost.
+      }
+    }
+    const binned = new Set(ids.filter((id) => (trashId && boxes[id]?.[trashId]) || (junkId && boxes[id]?.[junkId])));
+    const inTrash = ids.filter((id) => binned.has(id));
+    const toMove = ids.filter((id) => !binned.has(id));
     if (inTrash.length) await get().destroy(inTrash);
     if (toMove.length && trashId) await get().move(toMove, trashId, { label: "Deleted Items" });
     else if (toMove.length) await get().destroy(toMove);
