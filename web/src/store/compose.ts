@@ -166,6 +166,17 @@ interface ComposeState {
 const AUTOSAVE_MS = 20_000;
 const autosaveTimers = new Map<string, number>();
 
+/*
+ * Pasted and dropped images sit in the draft as data: URLs, and
+ * buildEmailObject uploads them. It runs on every autosave, so without this a
+ * large screenshot was uploaded again each time, every copy counting against
+ * the server's upload quota until it expired. The blob is reused per draft, but
+ * only for a while: the server keeps an unlinked upload for its upload TTL (an
+ * hour by default), after which the old blobId could not be used any more.
+ */
+const INLINE_REUSE_MS = 10 * 60_000;
+const inlineUploads = new Map<string, Map<string, { accountId: Id; blobId: Id; at: number }>>();
+
 function blankDraft(init: Partial<Draft> = {}): Draft {
   const s = settings();
   return {
@@ -628,6 +639,7 @@ export const useCompose = create<ComposeState>((set, get) => ({
           /* ignore */
         }
       }
+      inlineUploads.delete(key);
       toast.show(translate("Draft discarded"));
       return;
     }
@@ -639,6 +651,7 @@ export const useCompose = create<ComposeState>((set, get) => ({
         toast.error(translate("Could not save draft: {error}", { error: (err as Error).message }));
       }
     }
+    inlineUploads.delete(key);
   },
 
   focus(key) {
@@ -765,6 +778,7 @@ export const useCompose = create<ComposeState>((set, get) => ({
       });
       try {
         const sent = await sendInternal(d, get, { retry });
+        inlineUploads.delete(key);
         // Everyone written to who is not a contact yet, so they are suggested on every
         // device. Also when a resend found the first attempt had gone out: its reply
         // was what got lost, so nothing was collected then.
@@ -983,13 +997,22 @@ export async function buildEmailObject(d: Draft, opts: { forSend: boolean; mailb
       const src = img.getAttribute("src")!;
       const m = /^data:(image\/[\w.+-]+);base64,(.*)$/s.exec(src);
       if (!m) continue;
-      const bin = atob(m[2]!);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const up = await client.upload(accountId, new Blob([bytes], { type: m[1]! }), { type: m[1]! });
+      const cached = inlineUploads.get(d.key)?.get(src);
+      let blobId: Id;
+      if (cached && cached.accountId === accountId && Date.now() - cached.at < INLINE_REUSE_MS) blobId = cached.blobId;
+      else {
+        const bin = atob(m[2]!);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const up = await client.upload(accountId, new Blob([bytes], { type: m[1]! }), { type: m[1]! });
+        blobId = up.blobId;
+        let forDraft = inlineUploads.get(d.key);
+        if (!forDraft) inlineUploads.set(d.key, (forDraft = new Map()));
+        forDraft.set(src, { accountId, blobId, at: Date.now() });
+      }
       const cid = `${uid("img")}@ihasmail`;
       img.setAttribute("src", `cid:${cid}`);
-      relatedInline.push({ blobId: up.blobId, type: m[1]!, name: `image.${m[1]!.split("/")[1]?.replace("jpeg", "jpg") ?? "png"}`, cid });
+      relatedInline.push({ blobId, type: m[1]!, name: `image.${m[1]!.split("/")[1]?.replace("jpeg", "jpg") ?? "png"}`, cid });
     }
     html = doc.body.innerHTML;
   }
@@ -1315,6 +1338,7 @@ export function draftFromMailto(url: string): Partial<Draft> {
  */
 useSession.subscribe((s) => {
   if (s.status !== "anonymous") return;
+  inlineUploads.clear();
   const { drafts, pendingSends } = useCompose.getState();
   if (!drafts.length && !Object.keys(pendingSends).length) return;
   for (const t of autosaveTimers.values()) window.clearTimeout(t);
