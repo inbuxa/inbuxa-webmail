@@ -1,6 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Code, Eraser, Image as ImageIcon, Indent, Italic, Link as LinkIcon, List, ListOrdered, Outdent, Quote, Redo, Smile, Strikethrough, Underline, Undo, Palette, Highlighter, Type } from "lucide-react";
 import { sanitizeEditorHtml } from "@/lib/text/html";
+import { escapeHtml } from "@/lib/text/text";
 import { Popover, useMenu } from "@/ui/popover";
 import { t as translate } from "@/lib/i18n";
 import { ImageResizer } from "./ImageResizer";
@@ -173,7 +174,7 @@ export const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEdito
     const text = e.clipboardData.getData("text/plain");
     if (text && /\n/.test(text)) {
       e.preventDefault();
-      const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>");
+      const escaped = escapeHtml(text).replace(/\r?\n/g, "<br>");
       document.execCommand("insertHTML", false, escaped);
       emit();
     }
@@ -214,7 +215,8 @@ export const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEdito
     elRef.current?.focus();
     restoreRange();
     const sel = window.getSelection();
-    if (sel && sel.isCollapsed) document.execCommand("insertHTML", false, `<a href="${href}" target="_blank" rel="noopener">${href}</a>`);
+    // Typed text going into markup: a `"` or `<` in it must not end the href or open a tag.
+    if (sel && sel.isCollapsed) document.execCommand("insertHTML", false, `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(href)}</a>`);
     else document.execCommand("createLink", false, href);
     emit();
     setLinkUrl("");
