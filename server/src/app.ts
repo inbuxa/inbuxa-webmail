@@ -681,15 +681,14 @@ export function createApp(basePath = config.basePath): Hono<Env> {
       c.header("Retry-After", String(loginFloodLimiter.retryAfterSeconds(rateIp)));
       return c.json({ error: "rate_limited", message: "Too many login attempts. Please wait and try again." }, 429);
     }
-    let body: { username?: string; password?: string; totp?: string; remember?: boolean; add?: boolean };
-    try {
-      body = await c.req.json();
-    } catch {
-      return c.json({ error: "bad_request" }, 400);
-    }
-    const username = (body.username ?? "").trim();
-    const password = body.password ?? "";
-    const totp = (body.totp ?? "").trim();
+    const raw = await readJson(c);
+    const fields = stringFields(raw, "username", "password", "totp");
+    if (!fields) return c.json({ error: "bad_request" }, 400);
+    // Read only for truthiness, so any JSON value is safe here.
+    const body = raw as { remember?: unknown; add?: unknown };
+    const username = fields.username.trim();
+    const password = fields.password;
+    const totp = fields.totp.trim();
     if (!username || !password) return c.json({ error: "missing_credentials" }, 400);
     if (username.length > 320 || password.length > 1024) return c.json({ error: "bad_request" }, 400);
 
@@ -913,12 +912,9 @@ export function createApp(basePath = config.basePath): Hono<Env> {
   api.post("/auth/accounts/:id/jmap", requireSession, async (c) => {
     const other = liveOthers(c).find((o) => o.session.id === c.req.param("id"));
     if (!other) return c.json({ error: "not_found" }, 404);
-    let body: { using?: unknown; methodCalls?: unknown };
-    try {
-      body = await c.req.json();
-    } catch {
-      return c.json({ error: "bad_request" }, 400);
-    }
+    const raw = await readJson(c);
+    if (!isObject(raw)) return c.json({ error: "bad_request" }, 400);
+    const body = raw as { using?: unknown; methodCalls?: unknown };
     const calls = body.methodCalls;
     if (!Array.isArray(calls) || calls.length === 0 || calls.length > 16 || !calls.every(otherAccountCallAllowed)) {
       return c.json({ error: "forbidden", message: "Only push subscriptions, mailboxes and marking mail can be reached in another account." }, 403);
@@ -1024,17 +1020,17 @@ export function createApp(basePath = config.basePath): Hono<Env> {
     const limited = guarded(c);
     if (limited) return limited;
     const session = c.get("session");
-    const body = await readJson<{ current?: string; next?: string; otpCode?: string }>(c);
+    const body = stringFields(await readJson(c), "current", "next", "otpCode");
     if (!body) return c.json({ error: "bad_request" }, 400);
-    const current = body.current ?? "";
-    const next = body.next ?? "";
+    const current = body.current;
+    const next = body.next;
     if (!current || !next) return c.json({ error: "missing_fields", message: "Both passwords are required." }, 400);
     if (next.length > 1024) return c.json({ error: "bad_request" }, 400);
     if (next === current) {
       return c.json({ error: "unchanged", message: "The new password matches the old one." }, 400);
     }
     try {
-      await changePassword(await accountCtx(c), { current, next, otpCode: body.otpCode?.trim() || undefined });
+      await changePassword(await accountCtx(c), { current, next, otpCode: body.otpCode.trim() || undefined });
     } catch (err) {
       return accountFailure(c, err);
     }
@@ -1048,7 +1044,7 @@ export function createApp(basePath = config.basePath): Hono<Env> {
     }
     // The old password is now dead: re-seal this session with the new one and
     // drop the others, whose sealed copies would fail on their next call.
-    const otpCode = body.otpCode?.trim();
+    const otpCode = body.otpCode.trim();
     sessions.reseal(getCookie(c, config.cookieName), otpCode ? `${next}$${otpCode}` : next);
     forgetUpstreamSession(session.id);
     const revoked = sessions.destroyAllForUser(session.account, session.id);
@@ -1076,11 +1072,11 @@ export function createApp(basePath = config.basePath): Hono<Env> {
     const limited = guarded(c, "app-password");
     if (limited) return limited;
     const session = c.get("session");
-    const body = await readJson<{ description?: string; current?: string }>(c);
+    const body = stringFields(await readJson(c), "description", "current");
     if (!body) return c.json({ error: "bad_request" }, 400);
-    const description = (body.description ?? "").trim().slice(0, 120);
+    const description = body.description.trim().slice(0, 120);
     if (!description) return c.json({ error: "missing_fields", message: "Give the app password a name." }, 400);
-    const current = body.current ?? "";
+    const current = body.current;
     if (!current || current.length > 1024) return c.json({ error: "missing_fields", message: "Enter your current password." }, 400);
     if (!(await confirmsPassword(session, current))) {
       return c.json({ error: "invalid_credentials", message: "That password is not correct." }, 403);
@@ -1094,7 +1090,7 @@ export function createApp(basePath = config.basePath): Hono<Env> {
 
   api.post("/account/app-passwords/revoke", requireSession, async (c) => {
     const session = c.get("session");
-    const body = await readJson<{ id?: string }>(c);
+    const body = stringFields(await readJson(c), "id");
     if (!body?.id) return c.json({ error: "bad_request" }, 400);
     try {
       await revokeAppPassword(await accountCtx(c), body.id);
@@ -1117,7 +1113,7 @@ export function createApp(basePath = config.basePath): Hono<Env> {
     const limited = guarded(c);
     if (limited) return limited;
     const session = c.get("session");
-    const body = await readJson<{ url?: string; code?: string; current?: string }>(c);
+    const body = stringFields(await readJson(c), "url", "code", "current");
     if (!body?.url || !body.code || !body.current) return c.json({ error: "bad_request" }, 400);
     const ctx = await accountCtx(c);
     const code = body.code.trim();
@@ -1177,7 +1173,7 @@ export function createApp(basePath = config.basePath): Hono<Env> {
     const limited = guarded(c);
     if (limited) return limited;
     const session = c.get("session");
-    const body = await readJson<{ current?: string; code?: string }>(c);
+    const body = stringFields(await readJson(c), "current", "code");
     if (!body?.current || !body.code) return c.json({ error: "bad_request" }, 400);
     try {
       await disableOtp(await accountCtx(c), { current: body.current, code: body.code.trim() });
@@ -1489,12 +1485,36 @@ function byteCap(max: number): TransformStream<Uint8Array, Uint8Array> {
   });
 }
 
-async function readJson<T>(c: Context): Promise<T | null> {
+/** The parsed JSON body, or null when it doesn't parse. Its shape is unchecked. */
+async function readJson(c: Context): Promise<unknown> {
   try {
-    return (await c.req.json()) as T;
+    return await c.req.json();
   } catch {
     return null;
   }
+}
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/*
+ * The named string fields of a JSON body, an absent (or null) one read as "".
+ * Null when the body is not an object or a field holds anything but a string:
+ * the handlers used to trust the type they cast the body to, so `null` or
+ * `{"username":1}` threw on `.trim()` and came back as a logged 500 rather
+ * than the 400 it is.
+ */
+function stringFields<K extends string>(body: unknown, ...keys: K[]): Record<K, string> | null {
+  if (!isObject(body)) return null;
+  const out = {} as Record<K, string>;
+  for (const k of keys) {
+    const v = body[k];
+    if (v === undefined || v === null) out[k] = "";
+    else if (typeof v === "string") out[k] = v;
+    else return null;
+  }
+  return out;
 }
 
 /**
