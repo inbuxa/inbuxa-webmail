@@ -458,7 +458,7 @@ export const MessageView = memo(function MessageView({ email: e, expanded, wasUn
             <div className="remote-banner" style={{ margin: "0 16px 8px" }}>
               <ImageIcon size={16} />
               <span className="grow">{translate("Remote images are blocked to protect your privacy.")}</span>
-              <button onClick={() => setAllowRemote(true)}>{translate("Show images")}</button>
+              <button onClick={showImages}>{translate("Show images")}</button>
               {from && <button onClick={() => updateSettings({ trustedImageSenders: [...settings.trustedImageSenders, from.email.toLowerCase()] })}>{translate("Always from {email}", { email: from.email })}</button>}
             </div>
           )}
