@@ -99,6 +99,29 @@ export function clearAllData(): void {
   for (const key of ownKeys()) removeKey(key);
 }
 
+/*
+ * The sign-in field's prefill. Not gated on trust like the rest: it is only
+ * written when the user ticks "trust this device", and it is read before any
+ * session exists to say whether this one is. Guarded all the same, because
+ * with site data blocked merely reading `localStorage` throws, and the sign-in
+ * page reading it unguarded never rendered.
+ */
+export function loadLastUser(): string {
+  try {
+    return localStorage.getItem(`${PREFIX}lastUser`) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function saveLastUser(username: string): void {
+  try {
+    localStorage.setItem(`${PREFIX}lastUser`, username);
+  } catch {
+    /* site data blocked, or quota: the next visit just starts empty */
+  }
+}
+
 export function loadJson<T>(key: string, fallback: T): T {
   if (!trusted) return fallback;
   try {

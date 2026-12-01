@@ -8,6 +8,7 @@ import { APP_VERSION } from "@/lib/version";
 import { DEFAULT_SOURCE_URL } from "@/lib/source";
 import { DEFAULT_APP_NAME, brandImage } from "@/lib/brand";
 import { useServerLogo } from "@/lib/serverLogo";
+import { loadLastUser, saveLastUser } from "@/lib/storage";
 import { t, tNode } from "@/lib/i18n";
 import { InbuxaWordmark } from "@/ui/InbuxaWordmark";
 
@@ -53,7 +54,7 @@ export function LoginPage() {
       .finally(() => { if (live) setSignIn((m) => m ?? "password"); });
     return () => { live = false; };
   }, []);
-  const [username, setUsername] = useState(() => localStorage.getItem("ihasmail:lastUser") ?? "");
+  const [username, setUsername] = useState(loadLastUser);
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [trustDevice, setTrustDevice] = useState(false);
@@ -66,7 +67,7 @@ export function LoginPage() {
       // Off to the mail server's page, which asks for the password there.
       if (!direct && !username.trim()) return;
       setBusy(true);
-      if (trustDevice && !direct) localStorage.setItem("ihasmail:lastUser", username.trim());
+      if (trustDevice && !direct) saveLastUser(username.trim());
       const params = new URLSearchParams({ ...(direct ? {} : { username: username.trim() }), ...(trustDevice ? { remember: "1" } : {}), theme: signInTheme() });
       // Replace: Back after signing in shouldn't land on this form (#96).
       window.location.replace(withBase(`/api/auth/oauth/start?${params}`));
@@ -79,7 +80,7 @@ export function LoginPage() {
       // No two-factor code: the field is not on this form until the flow works
       // end to end, and the server treats an absent code as none given.
       await login(username.trim(), password, "", trustDevice);
-      if (trustDevice) localStorage.setItem("ihasmail:lastUser", username.trim());
+      if (trustDevice) saveLastUser(username.trim());
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.code === "invalid_credentials") {
