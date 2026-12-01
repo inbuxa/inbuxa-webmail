@@ -1420,7 +1420,6 @@ export const catalog: Catalog = {
     "{status}: {start} – {end}": "{status}: {start} – {end}",
     "Unavailable": "No disponible",
     "Attachment": "Archivo adjunto",
-    "QR code": "Código QR",
     "Draft discarded": "Borrador descartado",
     "Draft saved": "Borrador guardado",
     "Emptying folder…": "Vaciando la carpeta…",

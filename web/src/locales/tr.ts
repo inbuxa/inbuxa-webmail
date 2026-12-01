@@ -922,7 +922,6 @@ export const catalog: Catalog = {
 		"Published automatically by the server.": "Sunucu tarafından otomatik olarak yayınlandı.",
 		"Published automatically through {provider}.": "{provider} aracılığıyla otomatik olarak yayınlandı.",
 		"Published, not signing yet": "Yayınlandı, henüz imzalanmıyor",
-		"QR code": "QR kodu",
 		"Quote": "Alıntı",
 		"Quote original message in replies": "Yanıtlarda orijinal iletiyi alıntıla",
 		"RSVP": "Yanıtla",

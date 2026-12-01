@@ -1425,7 +1425,6 @@ export const catalog: Catalog = {
     "{status}: {start} – {end}": "{status} : {start} – {end}",
     "Unavailable": "Indisponible",
     "Attachment": "Pièce jointe",
-    "QR code": "QR code",
     "Draft discarded": "Brouillon abandonné",
     "Draft saved": "Brouillon enregistré",
     "Emptying folder…": "Vidage du dossier…",

@@ -1422,7 +1422,6 @@ export const catalog: Catalog = {
     "{status}: {start} – {end}": "{status}: {start} – {end}",
     "Unavailable": "Недоступен",
     "Attachment": "Вложение",
-    "QR code": "QR-код",
     "Draft discarded": "Черновик удалён",
     "Draft saved": "Черновик сохранён",
     "Emptying folder…": "Папка очищается…",

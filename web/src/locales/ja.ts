@@ -1428,7 +1428,6 @@ export const catalog: Catalog = {
     "{status}: {start} – {end}": "{status}：{start}～{end}",
     "Unavailable": "不在",
     "Attachment": "添付ファイル",
-    "QR code": "QR コード",
     "Draft discarded": "下書きを破棄しました",
     "Draft saved": "下書きを保存しました",
     "Emptying folder…": "フォルダーを空にしています…",

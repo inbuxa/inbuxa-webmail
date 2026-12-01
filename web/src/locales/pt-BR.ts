@@ -1423,7 +1423,6 @@ export const catalog: Catalog = {
     "{status}: {start} – {end}": "{status}: {start} – {end}",
     "Unavailable": "Indisponível",
     "Attachment": "Anexo",
-    "QR code": "Código QR",
     "Draft discarded": "Rascunho descartado",
     "Draft saved": "Rascunho salvo",
     "Emptying folder…": "Esvaziando a pasta…",

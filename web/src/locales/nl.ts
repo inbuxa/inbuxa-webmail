@@ -1420,7 +1420,6 @@ export const catalog: Catalog = {
     "{status}: {start} – {end}": "{status}: {start} – {end}",
     "Unavailable": "Niet beschikbaar",
     "Attachment": "Bijlage",
-    "QR code": "QR-code",
     "Draft discarded": "Concept weggegooid",
     "Draft saved": "Concept opgeslagen",
     "Emptying folder…": "Map wordt geleegd…",

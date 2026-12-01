@@ -1427,7 +1427,6 @@ export const catalog: Catalog = {
     "{status}: {start} – {end}": "{status}：{start}–{end}",
     "Unavailable": "不可用",
     "Attachment": "附件",
-    "QR code": "二维码",
     "Draft discarded": "草稿已放弃",
     "Draft saved": "草稿已保存",
     "Emptying folder…": "正在清空文件夹…",
