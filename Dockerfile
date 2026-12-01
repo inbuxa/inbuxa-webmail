@@ -2,7 +2,7 @@
 # Docker Hub's official images, pulled through Google's mirror: GitHub's
 # shared runners hit Docker Hub's anonymous pull limit (429), which the
 # mirror is not subject to. Same images, same digests (checked 2026-10-09).
-FROM mirror.gcr.io/library/node:26-alpine AS build
+FROM --platform=$BUILDPLATFORM mirror.gcr.io/library/node:26-alpine AS build
 # What this build calls itself: 27.1-rc.1, or 27.1-rc.1+pr129 between
 # releases, worked out by whoever runs the build. It cannot be worked out in
 # here -- .dockerignore keeps .git out of the context on purpose, and git is not
