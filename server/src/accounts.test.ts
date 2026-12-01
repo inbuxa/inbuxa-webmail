@@ -157,6 +157,21 @@ test("inbuxa MA-8: the accounts not in front report their Inbox unread count", a
   assert.equal(typeof other.unread, "number", JSON.stringify(res.body));
 });
 
+test("inbuxa MA-8: unread counts past their minute are dropped, not kept for good", async () => {
+  // Every sign-in is a new session id, so without a sweep the cache only grows.
+  const { sweepUnreadCache, unreadCacheSize } = await import("./app.js");
+  const b = new Browser();
+  await b.signIn("first@example.com", "first-password");
+  await b.signIn("second@example.com", "second-password", true);
+  assert.equal((await b.call("/api/auth/accounts/unread")).status, 200);
+  const held = unreadCacheSize();
+  assert.ok(held > 0, "the count was cached");
+  sweepUnreadCache();
+  assert.equal(unreadCacheSize(), held, "a fresh count is kept");
+  sweepUnreadCache(Date.now() + 60_000);
+  assert.equal(unreadCacheSize(), 0);
+});
+
 test("inbuxa MA-8: only push, mailboxes and marking mail reach an account not in front", async () => {
   const { otherAccountCallAllowed } = await import("./app.js");
   assert.equal(otherAccountCallAllowed(["PushSubscription/get", { ids: null }, "0"]), true);

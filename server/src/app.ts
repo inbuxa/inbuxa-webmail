@@ -426,6 +426,22 @@ export function otherAccountCallAllowed(call: unknown): boolean {
 const UNREAD_CACHE_MS = 60_000;
 const unreadCache = new Map<string, { unread: number | null; at: number }>();
 
+/*
+ * Keyed by session id, which is new on every sign-in, and nothing else ever
+ * deletes from it. An entry past its minute is never read again, so dropping
+ * those on a timer keeps the map from growing for the life of the process, as
+ * sweepUpstreamCaches does for upstream.ts's two caches.
+ */
+export function sweepUnreadCache(now = Date.now()): void {
+  for (const [id, v] of unreadCache) if (now - v.at >= UNREAD_CACHE_MS) unreadCache.delete(id);
+}
+setInterval(() => sweepUnreadCache(), UNREAD_CACHE_MS).unref();
+
+/** How many accounts the unread cache holds; for tests. */
+export function unreadCacheSize(): number {
+  return unreadCache.size;
+}
+
 /** The Inbox's unread count for one session's account, or null when it has none. */
 async function inboxUnread(session: LiveSession): Promise<number | null> {
   const upstream = await getUpstreamSession(session.id, session.authorization, upstreamFor(session.username));
