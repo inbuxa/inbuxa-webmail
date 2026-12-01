@@ -79,3 +79,20 @@ test("under a prefix, the worker is still the worker", async () => {
   assert.equal(res.status, 200);
   assert.match(res.headers.get("cache-control") ?? "", /no-cache/);
 });
+
+test("a malformed percent sign is a 400, not a logged 500", async () => {
+  // decodeURIComponent throws on these; uncaught, Hono's default handler
+  // printed a stack trace for every request and answered 500.
+  const logged: unknown[] = [];
+  const orig = console.error;
+  console.error = (...args: unknown[]) => void logged.push(args);
+  try {
+    for (const path of ["/%", "/%E0%A4%A", "/assets/%zz.js"]) {
+      const res = await createApp().request(path);
+      assert.equal(res.status, 400, `${path} should be refused`);
+    }
+  } finally {
+    console.error = orig;
+  }
+  assert.deepEqual(logged, []);
+});

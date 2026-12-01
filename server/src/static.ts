@@ -186,7 +186,15 @@ export function staticHandler(root: string, basePath = ""): Handler {
      * the proxy serves, and answering `/` or `/other-app/thing` with our
      * index would shadow a neighbor rather than let it 404 honestly.
      */
-    const fullPath = decodeURIComponent(new URL(c.req.url).pathname);
+    // A stray `%` (`/%`, `/%E0%A4%A`) makes decodeURIComponent throw. Left
+    // alone that reaches Hono's default handler, which logs a stack trace and
+    // answers 500, for any caller and before any sign-in or rate limit.
+    let fullPath: string;
+    try {
+      fullPath = decodeURIComponent(new URL(c.req.url).pathname);
+    } catch {
+      return c.text("Bad Request", 400);
+    }
     const urlPath = stripBasePath(basePath, fullPath);
     if (urlPath === null) return c.text("Not Found", 404);
     if (urlPath === "/" || urlPath === "/index.html") return serveIndex(c);
