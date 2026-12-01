@@ -152,23 +152,23 @@ export interface Suggestion {
  * against 0.16.19 on 2026-08-27 on a book that really was shared. See the note
  * on CALENDAR_PROPS; both had the same hole and Files did not.
  */
-export const ADDRESS_BOOK_PROPS = ["id", "name", "description", "sortOrder", "isDefault", "isSubscribed", "shareWith", "myRights"];
+const ADDRESS_BOOK_PROPS = ["id", "name", "description", "sortOrder", "isDefault", "isSubscribed", "shareWith", "myRights"];
 
 /** A book somebody else shared, and the account it lives in. */
-export interface SharedBook {
+interface SharedBook {
   accountId: Id;
   accountName: string;
   book: AddressBook;
 }
 
 /** Which book the contact list is showing. `accountId` null means the reader's. */
-export interface BookSelection {
+interface BookSelection {
   accountId: Id | null;
   bookId: Id | "all";
 }
 
 /** Cards from shared accounts are keyed by account too: ids collide across them. */
-export const sharedKey = (accountId: Id, id: Id): string => `${accountId}:${id}`;
+const sharedKey = (accountId: Id, id: Id): string => `${accountId}:${id}`;
 
 interface ContactsState {
   accountId: Id | null;
@@ -252,8 +252,6 @@ interface ContactsState {
   lookupByEmail(email: string): ContactCard | undefined;
   applyChanges(types: Set<string>): void;
 }
-
-export const CARD_PROPS = undefined; // all properties
 
 export const useContacts = create<ContactsState>((set, get) => ({
   accountId: null,

@@ -16,10 +16,10 @@ import { t } from "@/lib/i18n";
  * JMAP has no role for this (the IANA attribute registry has no `\Scheduled`),
  * so it is an ordinary folder found by name.
  */
-export const SCHEDULED_MAILBOX = "Scheduled";
+const SCHEDULED_MAILBOX = "Scheduled";
 
 /** What this account's server says about holding a message before sending it. */
-export function submissionCapability(): SubmissionCapability | undefined {
+function submissionCapability(): SubmissionCapability | undefined {
   const accountId = useMail.getState().accountId;
   if (!accountId) return undefined;
   return client.accountCapability<SubmissionCapability>(accountId, SUBMISSION_CAP);
@@ -46,7 +46,7 @@ export function scheduledMailboxIdFrom(mailboxes: Record<Id, Mailbox>): Id | nul
 }
 
 /** The Scheduled folder, if one exists yet. */
-export function scheduledMailboxId(): Id | null {
+function scheduledMailboxId(): Id | null {
   return scheduledMailboxIdFrom(useMail.getState().mailboxes);
 }
 
