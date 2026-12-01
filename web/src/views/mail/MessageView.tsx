@@ -697,6 +697,18 @@ function TextBody({ text, onFollowLink }: { text: string; onFollowLink: ((href: 
     if (!host) return;
     const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${TEXT_EMAIL_CSS}</style><div class="ihm-text-root">${textToHtml(main)}${quoted ? `<div class="ihm-quoted" ${quoteOpen ? "" : "hidden"}>\n${textToHtml(quoted)}</div>` : ""}</div>`;
+  }, [main, quoted, quoteOpen]);
+
+  /*
+   * The listener has its own effect, as in HtmlBody (#100). `onFollowLink` is
+   * a new function on every render of the message while the link warning is
+   * on, and in the effect above it rewrote the whole body each time -- on
+   * marking as read, for one -- and lost the reader's selection. On the shadow
+   * root, the listener survives the rewriting above anyway.
+   */
+  useEffect(() => {
+    const root = hostRef.current?.shadowRoot;
+    if (!root) return;
     const onClick = (ev: Event) => {
       const a = (ev.target as HTMLElement).closest("a");
       const href = a?.getAttribute("href") ?? "";
@@ -712,7 +724,7 @@ function TextBody({ text, onFollowLink }: { text: string; onFollowLink: ((href: 
     };
     root.addEventListener("click", onClick);
     return () => root.removeEventListener("click", onClick);
-  }, [main, quoted, quoteOpen, openCompose, onFollowLink]);
+  }, [openCompose, onFollowLink]);
 
   return (
     <>
