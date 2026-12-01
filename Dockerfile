@@ -27,6 +27,10 @@ COPY web/package.json web/
 RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build
+# The image runs server/dist/index.js and nothing else: the mock JMAP server
+# (npm run mock, for development) and the source maps (node runs without
+# --enable-source-maps) are left out of what the runtime stage copies.
+RUN rm -rf server/dist/mock && find server/dist -name '*.map' -delete
 
 # ---- runtime stage ----
 FROM mirror.gcr.io/library/node:26-alpine AS runtime
