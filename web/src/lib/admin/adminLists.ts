@@ -112,7 +112,7 @@ export function recipientsPatch(before: readonly string[], after: readonly strin
 }
 
 /** A plausible address: one @, something either side, a dot in the domain. Stalwart has the last word. */
-export function looksLikeAddress(value: string): boolean {
+function looksLikeAddress(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 

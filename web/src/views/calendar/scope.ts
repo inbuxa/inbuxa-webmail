@@ -15,7 +15,7 @@ import { plural, t } from "@/lib/i18n";
  * Until 0.16.20 there was nothing to ask: the server refused a write aimed at
  * an occurrence, so "the whole series" was the only thing that could happen.
  */
-export async function askScope(
+async function askScope(
   event: CalendarEvent,
   opts: { title: string; occurrenceLabel: string; seriesLabel: string; danger?: boolean; occurrenceHint?: string; seriesHint?: string },
 ): Promise<EventScope | null> {

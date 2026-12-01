@@ -80,7 +80,7 @@ export class ApiError extends Error {
   }
 }
 
-export interface ApiErrorBody {
+interface ApiErrorBody {
   error?: string;
   message?: string;
   type?: string;
@@ -143,7 +143,7 @@ export async function apiFetch<T = unknown>(path: string, init: RequestInit = {}
   return (await res.json()) as T;
 }
 
-export class JmapClient {
+class JmapClient {
   session: JmapSession | null = null;
   private pending: Pending[] = [];
   private flushScheduled = false;

@@ -528,7 +528,7 @@ function rrule(r: JSCalendarRecurrenceRule, allDay: boolean): string {
  * derived rule that is subtly wrong moves somebody's meeting, while a list of
  * dates can only be incomplete at the ends -- which is what the window is for.
  */
-export function vtimezone(tzid: string, fromYear: number, toYear: number): string[] {
+function vtimezone(tzid: string, fromYear: number, toYear: number): string[] {
   let offsetAt: (d: Date) => number;
   try {
     offsetAt = offsetFinder(tzid);

@@ -19,7 +19,7 @@ import { t as translate } from "@/lib/i18n";
  */
 
 /** Fixed widths, in CSS pixels, as offered in the report. */
-export const IMAGE_SIZE_PRESETS: ReadonlyArray<{ label: string; width: number }> = [
+const IMAGE_SIZE_PRESETS: ReadonlyArray<{ label: string; width: number }> = [
   { label: "Small", width: 300 },
   { label: "Medium", width: 600 },
   { label: "Large", width: 900 },

@@ -170,7 +170,7 @@ export function buildFilter(p: ParsedQuery, mailboxes: Record<string, Mailbox>, 
   return { operator: "AND", conditions: conds };
 }
 
-export function resolveMailbox(name: string, mailboxes: Record<string, Mailbox>): Mailbox | undefined {
+function resolveMailbox(name: string, mailboxes: Record<string, Mailbox>): Mailbox | undefined {
   const n = name.toLowerCase();
   const list = Object.values(mailboxes);
   const byRole = list.find((m) => m.role === n || (n === "spam" && m.role === "junk") || (n === "starred" && m.role === "flagged") || (n === "anywhere" && m.role === "all"));

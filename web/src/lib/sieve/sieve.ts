@@ -98,7 +98,7 @@ export function testToSieve(t: SieveTest): string {
   }
 }
 
-export function actionToSieve(a: SieveAction): string[] {
+function actionToSieve(a: SieveAction): string[] {
   switch (a.type) {
     case "fileinto":
       return [`fileinto${a.copy ? " :copy" : ""} ${sieveString(a.mailbox)};`];
@@ -125,7 +125,7 @@ export function actionToSieve(a: SieveAction): string[] {
   }
 }
 
-export function requiredExtensions(rules: SieveRule[]): string[] {
+function requiredExtensions(rules: SieveRule[]): string[] {
   const req = new Set<string>();
   for (const r of rules) {
     for (const t of r.tests) {
@@ -147,7 +147,7 @@ export function requiredExtensions(rules: SieveRule[]): string[] {
   return [...req].sort();
 }
 
-export const SCRIPT_HEADER = "# ihasmail filters v1 - edit with care; rules are stored in the `# rule:` comments";
+const SCRIPT_HEADER = "# ihasmail filters v1 - edit with care; rules are stored in the `# rule:` comments";
 
 export function rulesToSieve(rules: SieveRule[]): string {
   const ext = requiredExtensions(rules);

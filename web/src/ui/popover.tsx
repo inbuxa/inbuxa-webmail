@@ -181,29 +181,3 @@ export function useMenu() {
     isOpen: anchor !== null,
   };
 }
-
-/** Simple tooltip via title-like hover with delay. */
-export function Tooltip({ text, children }: { text: string; children: ReactNode }) {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-  const timer = useRef<number | null>(null);
-  return (
-    <span
-      style={{ display: "inline-flex" }}
-      onMouseEnter={(e) => {
-        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-        timer.current = window.setTimeout(() => setPos({ x: r.left + r.width / 2, y: r.bottom + 6 }), 500);
-      }}
-      onMouseLeave={() => {
-        if (timer.current) window.clearTimeout(timer.current);
-        setPos(null);
-      }}
-      onMouseDown={() => {
-        if (timer.current) window.clearTimeout(timer.current);
-        setPos(null);
-      }}
-    >
-      {children}
-      {pos && createPortal(<div className="tooltip" style={{ left: Math.max(8, Math.min(pos.x, window.innerWidth - 8)), top: pos.y, transform: "translateX(-50%)" }}>{text}</div>, document.body)}
-    </span>
-  );
-}

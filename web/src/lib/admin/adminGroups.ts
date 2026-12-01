@@ -71,7 +71,7 @@ export async function getGroups(ids: string[]): Promise<DirectoryGroup[]> {
 }
 
 /** The filter that finds a group's members: users whose memberships name it. */
-export const memberFilter = (groupId: string) => ({ "@type": "User", memberGroupIds: groupId });
+const memberFilter = (groupId: string) => ({ "@type": "User", memberGroupIds: groupId });
 
 /** How many members each group has. A count that fails is left out rather than shown as none. */
 export async function countMembers(groupIds: string[]): Promise<Map<string, number>> {

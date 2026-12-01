@@ -35,7 +35,7 @@ export interface EmailAlias {
   description?: string | null;
 }
 
-export interface Credential {
+interface Credential {
   "@type": "Password" | "AppPassword" | "ApiKey";
   secret?: string;
   description?: string;
@@ -181,11 +181,6 @@ export async function updateAccount(id: string, patch: Record<string, unknown>):
   if (!Object.keys(patch).length) return;
   const res = await client.call<SetResponse>("x:Account/set", { update: { [id]: patch } });
   throwIfRefused(res, "notUpdated");
-}
-
-export async function destroyAccount(id: string): Promise<void> {
-  const res = await client.call<SetResponse>("x:Account/set", { destroy: [id] });
-  throwIfRefused(res, "notDestroyed");
 }
 
 /**

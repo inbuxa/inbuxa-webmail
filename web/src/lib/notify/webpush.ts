@@ -21,7 +21,7 @@ import { CAP, client } from "@/jmap/client";
 import type { GetResponse, Id, SetResponse } from "@/jmap/types";
 import { isDeviceTrusted } from "@/lib/storage";
 
-export const VAPID_CAP = "urn:ietf:params:jmap:webpush-vapid";
+const VAPID_CAP = "urn:ietf:params:jmap:webpush-vapid";
 
 /**
  * Who a push call is made as (inbuxa MA-8). A JMAP push subscription belongs
@@ -31,7 +31,7 @@ export const VAPID_CAP = "urn:ietf:params:jmap:webpush-vapid";
  */
 export type JmapCall = <T>(method: string, args: Record<string, unknown>, using: string[]) => Promise<T>;
 export const frontCall: JmapCall = (method, args, using) => client.call(method, args, using);
-export const EMAILPUSH_CAP = "urn:ietf:params:jmap:emailpush";
+const EMAILPUSH_CAP = "urn:ietf:params:jmap:emailpush";
 
 /**
  * Which Email properties to put in the payload, best first.
@@ -381,10 +381,6 @@ export async function verifySubscription(id: Id, verificationCode: string, call:
   );
   const err = res.notUpdated?.[id];
   if (err) throw new Error(String(err.description ?? err.type));
-}
-
-export async function destroySubscription(id: Id): Promise<void> {
-  await client.call<SetResponse<JmapPushSubscription>>("PushSubscription/set", { destroy: [id] }, [CAP.core, VAPID_CAP]);
 }
 
 /**

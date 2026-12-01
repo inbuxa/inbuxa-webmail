@@ -17,10 +17,10 @@ import { client, setErrorMessage } from "@/jmap/client";
 import type { FileNode, GetResponse, Id, SetResponse } from "@/jmap/types";
 import { directoryCreate } from "@/lib/filenode";
 
-export const APP_FOLDER = "ihasmail";
+const APP_FOLDER = "ihasmail";
 
 /** Just enough to find the folder. */
-export const folderProps = (): string[] => ["id", "name", "nodeType", "parentId"];
+const folderProps = (): string[] => ["id", "name", "nodeType", "parentId"];
 
 /** The client's own folder, which the Files view does not show. */
 export function isAppFolder(n: Pick<FileNode, "name" | "parentId" | "nodeType">): boolean {
