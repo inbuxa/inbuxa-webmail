@@ -27,3 +27,31 @@ export const BASE_PATH: string = import.meta.env.BASE_URL.replace(/\/+$/, "");
 export function withBase(path: string): string {
   return BASE_PATH + path;
 }
+
+/**
+ * `raw` as an address inside this app, or null when it would lead anywhere
+ * else. For a destination that arrived in a URL someone could have written,
+ * such as a notification's `next=`.
+ *
+ * A prefix check on the string is not enough: browsers read `\` as `/` and
+ * drop tabs and newlines, so `/\evil.example` and `/<tab>/evil.example` are
+ * both another host. So the address is resolved the way the browser would
+ * resolve it, and only kept if that lands on this origin, under the mount.
+ * The answer is the resolved absolute URL, not its path: a path can itself
+ * start with `//` (`/.//evil.example` resolves to one), which handed back as
+ * a string would be another host again.
+ */
+export function appUrl(raw: string, origin: string = window.location.origin, base: string = BASE_PATH): string | null {
+  // A path on this host, written plainly: nothing protocol-relative, no
+  // backslashes, no control characters for the parser to quietly drop.
+  if (!raw.startsWith("/") || raw.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(raw)) return null;
+  let url: URL;
+  try {
+    url = new URL(raw, origin);
+  } catch {
+    return null;
+  }
+  if (url.origin !== origin) return null;
+  if (base && url.pathname !== base && !url.pathname.startsWith(`${base}/`)) return null;
+  return url.href;
+}
