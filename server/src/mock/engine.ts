@@ -34,7 +34,7 @@ export function resolveRefs(args: Obj, responses: [string, Obj, string][], creat
  * `onSuccessUpdateEmail` is left alone: its keys are creation ids by design and
  * the method that receives them resolves them itself.
  */
-export function resolveCreationIds(value: unknown, creations: Record<string, string>, key?: string): unknown {
+function resolveCreationIds(value: unknown, creations: Record<string, string>, key?: string): unknown {
   if (key === "onSuccessUpdateEmail") return value;
   if (typeof value === "string") {
     return value.startsWith("#") && creations[value.slice(1)] ? creations[value.slice(1)]! : value;
@@ -50,7 +50,7 @@ export function resolveCreationIds(value: unknown, creations: Record<string, str
   }
   return value;
 }
-export function jsonPointer(obj: unknown, path: string): unknown {
+function jsonPointer(obj: unknown, path: string): unknown {
   const parts = path.split("/").filter(Boolean);
   let cur: unknown = obj;
   for (let i = 0; i < parts.length; i++) {
@@ -180,7 +180,7 @@ export function resolveEvent(list: Obj[], id: string): { base: Obj; occ?: Occurr
 }
 
 /** Thrown from an onCreate hook to refuse a create the way a real server would. */
-export class SetError extends Error {
+class SetError extends Error {
   constructor(readonly type: string, readonly description: string, readonly properties?: string[]) { super(description); }
   toJSON(): Obj { return { type: this.type, description: this.description, ...(this.properties ? { properties: this.properties } : {}) }; }
 }
@@ -397,7 +397,7 @@ export function calendarEventSet(a: Obj) {
  * an override always carries its own timing; the mock does the same, or a
  * client could depend on inheriting them and be right only here.
  */
-export function writeOverride(base: Obj, occ: Occurrence, patch: Obj, replace = false) {
+function writeOverride(base: Obj, occ: Occurrence, patch: Obj, replace = false) {
   const overrides = (base.recurrenceOverrides as Record<string, Obj> | undefined) ?? {};
   const existing = replace ? {} : (overrides[occ.recurrenceId] ?? {});
   const next: Obj = { ...existing };

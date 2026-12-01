@@ -11,9 +11,9 @@
 export type Obj = Record<string, unknown>;
 
 /** Neither parameter given. */
-export const NO_HOLD = null;
+const NO_HOLD = null;
 /** The parameters are contradictory or unparseable; the create must fail. */
-export const BAD_HOLD = NaN;
+const BAD_HOLD = NaN;
 
 function lookup(params: Obj, name: string): string | undefined {
   const key = Object.keys(params).find((k) => k.toUpperCase() === name);

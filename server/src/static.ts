@@ -61,7 +61,7 @@ const MIME: Record<string, string> = {
  * Content Security Policy for the app shell. Inline styles are required because
  * sanitized HTML email carries style attributes; everything else is strict.
  */
-export const APP_CSP = [
+const APP_CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",

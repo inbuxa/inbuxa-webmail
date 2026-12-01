@@ -158,7 +158,7 @@ async function detectAdminUrl(authorization: string, session: UpstreamSession): 
   return prefix ? `${origin}${prefix}/` : null;
 }
 
-export function wellKnownUrl(base: string = config.stalwartUrl): string {
+function wellKnownUrl(base: string = config.stalwartUrl): string {
   return `${base}/.well-known/jmap`;
 }
 

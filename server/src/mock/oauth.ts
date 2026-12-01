@@ -11,10 +11,10 @@ import { createHash, randomBytes } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { PORT, USER, account } from "./config.js";
 
-export const OAUTH_CLIENT_ID = process.env.MOCK_OAUTH_CLIENT_ID ?? "ihasmail-inbuxa";
-export const OAUTH_CLIENT_SECRET = process.env.MOCK_OAUTH_CLIENT_SECRET ?? "mock-oauth-secret";
+const OAUTH_CLIENT_ID = process.env.MOCK_OAUTH_CLIENT_ID ?? "ihasmail-inbuxa";
+const OAUTH_CLIENT_SECRET = process.env.MOCK_OAUTH_CLIENT_SECRET ?? "mock-oauth-secret";
 /** Seconds an access token lasts. */
-export let accessTokenTtl = Number(process.env.MOCK_OAUTH_TOKEN_TTL ?? 3600);
+let accessTokenTtl = Number(process.env.MOCK_OAUTH_TOKEN_TTL ?? 3600);
 
 interface Grant { password: string }
 const codes = new Map<string, { challenge: string; redirectUri: string; issuedAt: number }>();
@@ -29,7 +29,7 @@ const base = () => `http://127.0.0.1:${PORT}`;
  */
 export let basicRefused = false;
 /** Whether the metadata offers RFC 7009 revocation, as inbuxa-server 27.1 does. */
-export let revocationOffered = true;
+let revocationOffered = true;
 
 /** For tests: how long new access tokens last, and a way to end every token. */
 export const oauthMock = {
@@ -189,6 +189,3 @@ export async function handleOAuth(req: IncomingMessage, res: ServerResponse, url
   }
   return false;
 }
-
-/** The username the mock signs in, for tests. */
-export const OAUTH_USER = USER;

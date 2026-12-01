@@ -17,10 +17,8 @@ const STALWART_CAP = "urn:inbuxa:jmap:registry";
 const JMAP_CORE = "urn:ietf:params:jmap:core";
 /** Stalwart's id for a singleton object; the number it encodes spells this. */
 const SINGLETON = "singleton";
-/** Returned in place of a stored secret; echo it back to leave one unchanged. */
-const MASKED = "[********]";
 
-export interface AppPasswordRow {
+interface AppPasswordRow {
   id: string;
   description: string;
   createdAt: string | null;
@@ -218,5 +216,3 @@ export async function disableOtp(ctx: Ctx, opts: { current: string; code: string
   ]);
   setResult(res, "updated");
 }
-
-export { MASKED };
