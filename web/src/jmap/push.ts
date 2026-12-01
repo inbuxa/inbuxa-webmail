@@ -110,7 +110,10 @@ class PushManager {
       if (this.stopped) { this.setState("disconnected"); return; }
       // A retry is already scheduled below, so this is "trying", not "given up".
       this.setState("connecting");
-      const delay = Math.min(this.backoff, 60_000);
+      // Somewhere in the upper half of the backoff, not exactly on it. When a
+      // node drains, every tab it served errors in the same instant, and a
+      // fixed delay brings them all back in the same instant too.
+      const delay = Math.min(this.backoff, 60_000) * (0.5 + Math.random() / 2);
       this.backoff = Math.min(this.backoff * 2, 60_000);
       this.reconnectTimer = window.setTimeout(() => {
         this.reconnectTimer = null;

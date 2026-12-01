@@ -33,6 +33,7 @@ describe("push connection state (ihasmail#71)", () => {
   afterEach(() => {
     off();
     push.stop();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
@@ -51,9 +52,13 @@ describe("push connection state (ihasmail#71)", () => {
     expect(push.state).toBe("connected");
   });
 
-  it("a stream that opens and ends at once keeps backing off", () => {
+  /** The delay before each of `n` reconnects of a stream that ends at once. */
+  const retryDelays = (n: number) => {
+    // The manager is one shared instance; a live event starts it from 1 s again.
+    FakeEventSource.last!.emit("ping", "{}");
+    states.length = 0;
     const delays: number[] = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < n; i++) {
       const es = FakeEventSource.last!;
       es.onopen?.();
       es.onerror?.();
@@ -61,7 +66,19 @@ describe("push connection state (ihasmail#71)", () => {
       vi.advanceTimersToNextTimer();
       delays.push(Date.now() - before);
     }
-    expect(delays).toEqual([1000, 2000, 4000, 8000]);
+    return delays;
+  };
+
+  it("a stream that opens and ends at once keeps backing off", () => {
+    vi.spyOn(Math, "random").mockReturnValue(1);
+    expect(retryDelays(4)).toEqual([1000, 2000, 4000, 8000]);
     expect(states).not.toContain("connected");
+  });
+
+  it("reconnects are spread over the upper half of the backoff, not in lockstep", () => {
+    // A drained node ends every stream at once; the same fixed delay in every
+    // tab brought them all back in the same instant.
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    expect(retryDelays(4)).toEqual([500, 1000, 2000, 4000]);
   });
 });
