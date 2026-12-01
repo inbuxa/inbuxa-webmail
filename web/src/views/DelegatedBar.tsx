@@ -6,7 +6,7 @@ import { backToOwnMail } from "@/lib/accountHistory";
 import { t } from "@/lib/i18n";
 import type { DelegationAccess } from "@/lib/delegation";
 
-export function accessText(access: DelegationAccess): string {
+function accessText(access: DelegationAccess): string {
   switch (access) {
     case "read":
       return t("Read only");

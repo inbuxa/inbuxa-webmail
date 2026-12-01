@@ -2,7 +2,7 @@
  * Gmail-style keyboard shortcut manager with two-key sequences ("g i").
  * Handlers are registered in scopes; the most recently pushed scope wins.
  */
-export type KeyHandler = (e: KeyboardEvent) => void | boolean;
+type KeyHandler = (e: KeyboardEvent) => void | boolean;
 
 interface Binding {
   keys: string; // e.g. "j", "shift+i", "g i", "mod+enter"
@@ -156,18 +156,6 @@ export function comboOf(e: KeyboardEvent): string | null {
   } else k = k.toLowerCase();
   parts.push(k);
   return parts.join("+");
-}
-
-export function formatKeys(keys: string): string {
-  return keys
-    .split(" ")
-    .map((k) =>
-      k
-        .split("+")
-        .map((p) => (p === "mod" ? (isMac ? "⌘" : "Ctrl") : p === "shift" ? "⇧" : p === "alt" ? (isMac ? "⌥" : "Alt") : p === "enter" ? "↵" : p === "esc" ? "Esc" : p === "space" ? "Space" : p === "arrowup" ? "↑" : p === "arrowdown" ? "↓" : p === "arrowleft" ? "←" : p === "arrowright" ? "→" : p.length === 1 ? p : p[0]!.toUpperCase() + p.slice(1)))
-        .join(isMac ? "" : "+"),
-    )
-    .join(" then ");
 }
 
 export const keyboard = new Keyboard();

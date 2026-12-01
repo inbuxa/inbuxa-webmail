@@ -35,7 +35,7 @@ export function parseAddressList(input: string): EmailAddress[] {
   return out;
 }
 
-export function parseOne(raw: string): EmailAddress | null {
+function parseOne(raw: string): EmailAddress | null {
   const s = raw.trim();
   if (!s) return null;
   const m = /^(.*?)\s*<([^<>]+)>\s*$/.exec(s);

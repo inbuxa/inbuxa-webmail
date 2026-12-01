@@ -109,7 +109,7 @@ const HOP_BY_HOP = new Set([
   "content-length",
 ]);
 
-export function clientIp(c: Context): string {
+function clientIp(c: Context): string {
   let peer = "unknown";
   try {
     peer = getConnInfo(c).remote.address ?? "unknown";

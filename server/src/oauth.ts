@@ -46,7 +46,7 @@ interface Metadata {
 }
 
 /** Renew an access token this long before it expires. */
-export const REFRESH_MARGIN_MS = 5 * 60_000;
+const REFRESH_MARGIN_MS = 5 * 60_000;
 /** How long a sign-in may take between leaving and coming back. */
 const PENDING_TTL_MS = 10 * 60_000;
 const METADATA_TTL_MS = 60 * 60_000;
@@ -66,7 +66,7 @@ export function singleServer(): boolean {
 }
 
 /** The one redirect URI registered for this client on the server. */
-export function redirectUri(): string {
+function redirectUri(): string {
   return `${config.publicUrl}${config.basePath}/api/auth/callback`;
 }
 

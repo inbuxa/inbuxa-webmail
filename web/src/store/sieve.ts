@@ -8,7 +8,7 @@ import type { SharedMailAccount } from "@/lib/sharedMail";
 import { t } from "@/lib/i18n";
 import { useSession } from "./session";
 
-export const IHASMAIL_SCRIPT = "ihasmail";
+const IHASMAIL_SCRIPT = "ihasmail";
 
 /**
  * Whose filters the page edits, and on what terms.

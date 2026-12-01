@@ -20,7 +20,7 @@ import { useSession } from "@/store/session";
 import { useSettings } from "@/store/settings";
 
 /** How often to ask. The server keeps each answer a minute. */
-export const POLL_MS = 2 * 60_000;
+const POLL_MS = 2 * 60_000;
 
 interface OtherUnreadState {
   /** Unread count per session id; absent until first asked, or when unknown. */

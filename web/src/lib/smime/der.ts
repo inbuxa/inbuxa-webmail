@@ -50,7 +50,7 @@ export const TAG = {
 export class DerError extends Error {}
 
 /** Read one TLV at `offset`. Returns the node and where the next one starts. */
-export function readNode(buf: Uint8Array, offset = 0): { node: Asn1; next: number } {
+function readNode(buf: Uint8Array, offset = 0): { node: Asn1; next: number } {
   if (offset + 2 > buf.length) throw new DerError("Truncated: no room for a tag and a length.");
   const id = buf[offset]!;
   const cls = id >> 6;
@@ -126,11 +126,6 @@ export function expect(node: Asn1, tag: number, what: string): Asn1 {
   return node;
 }
 
-/** A context-specific child, e.g. [0] — returns undefined when absent. */
-export function contextChild(nodes: Asn1[], tag: number): Asn1 | undefined {
-  return nodes.find((n) => n.cls === 2 && n.tag === tag);
-}
-
 /** Dotted OID, decoded from the packed base-128 form. */
 export function oid(node: Asn1): string {
   expect(node, TAG.oid, "an object identifier");
@@ -150,30 +145,12 @@ export function oid(node: Asn1): string {
   return parts.join(".");
 }
 
-/** Contents of a BIT STRING, refusing the padded case nothing here should meet. */
-export function bitString(node: Asn1): Uint8Array {
-  expect(node, TAG.bitString, "a bit string");
-  if (node.content.length === 0) throw new DerError("Empty bit string.");
-  const unused = node.content[0]!;
-  if (unused !== 0) throw new DerError(`Bit string with ${unused} unused bits; expected a whole number of bytes.`);
-  return node.content.subarray(1);
-}
-
 /** An INTEGER as a hex string, since serial numbers overflow a JS number. */
 export function integerHex(node: Asn1): string {
   expect(node, TAG.integer, "an integer");
   let hex = "";
   for (const b of node.content) hex += b.toString(16).padStart(2, "0");
   return hex.replace(/^(00)+(?=.)/, "");
-}
-
-/** A small INTEGER, for versions and the like. */
-export function integer(node: Asn1): number {
-  expect(node, TAG.integer, "an integer");
-  if (node.content.length > 4) throw new DerError("Integer larger than this reads.");
-  let v = 0;
-  for (const b of node.content) v = v * 256 + b;
-  return v;
 }
 
 /**

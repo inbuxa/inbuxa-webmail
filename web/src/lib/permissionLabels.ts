@@ -39,7 +39,7 @@ export interface PermissionEntry {
 }
 
 /** The heading a label without one is listed under. */
-export const GENERAL_CATEGORY = "General";
+const GENERAL_CATEGORY = "General";
 
 /** Split Stalwart's "Heading: action" label at its first colon. */
 export function splitLabel(label: string): { categoryKey: string; action: string } {

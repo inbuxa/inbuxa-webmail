@@ -63,7 +63,7 @@ export function parseSyntheticId(id: string): { baseId: string; recurrenceId: st
 }
 
 /** `2026-08-31T09:00:00` — the naive local form the mock stores `start` in. */
-export function localDateTime(d: Date): string {
+function localDateTime(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
@@ -228,7 +228,7 @@ export function eventGetView(event: Obj, synthetic: boolean, properties: string[
 /* ---------- what a single occurrence will not take ---------- */
 
 /** Refused outright, with `invalidProperties`. */
-export const OCCURRENCE_REJECTED = new Set([
+const OCCURRENCE_REJECTED = new Set([
   "baseEventId", "calendarIds", "isDraft", "isOrigin", "utcStart", "utcEnd",
   "useDefaultAlerts", "mayInviteSelf", "mayInviteOthers", "hideAttendees",
 ]);
@@ -240,7 +240,7 @@ export const OCCURRENCE_REJECTED = new Set([
  * *applied* these would agree with a client that sends them, and the belief
  * would ship — which is exactly the road #26 took to a live server.
  */
-export const OCCURRENCE_INHERITED = new Set([
+const OCCURRENCE_INHERITED = new Set([
   "@type", "method", "organizerCalendarAddress", "privacy", "prodId",
   "recurrenceId", "recurrenceIdTimeZone", "sentBy", "uid",
   "recurrenceOverrides", "recurrenceRule", "relatedTo",

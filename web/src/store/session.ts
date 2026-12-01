@@ -13,7 +13,7 @@ import { delegationOf, type Delegation } from "@/lib/delegation";
 import { withBase } from "@/lib/basePath";
 import { findSharedMail, sharedMailCandidates, type SharedMailAccount } from "@/lib/sharedMail";
 
-export type AuthStatus = "loading" | "anonymous" | "authenticated";
+type AuthStatus = "loading" | "anonymous" | "authenticated";
 
 interface SessionState {
   status: AuthStatus;
@@ -342,8 +342,4 @@ export function useViewingShared(): SharedMailAccount | null {
 export function viewingDelegation(): Delegation | null {
   const s = useSession.getState();
   return delegationOf(s.session, s.viewing);
-}
-
-export function hasCap(cap: string): boolean {
-  return client.hasCapability(cap);
 }

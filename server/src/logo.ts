@@ -86,7 +86,7 @@ async function ask(base: string, domain: string, dark: boolean): Promise<Answer>
 }
 
 /** The server's answer for a domain and theme, from the cache when fresh. */
-export async function serverLogo(domain: string, dark: boolean, now = Date.now()): Promise<Answer> {
+async function serverLogo(domain: string, dark: boolean, now = Date.now()): Promise<Answer> {
   const base = domain ? upstreamFor(`logo@${domain}`) : config.stalwartUrl;
   const key = `${base}\n${domain}\n${dark ? "dark" : "light"}`;
   const hit = cache.get(key);

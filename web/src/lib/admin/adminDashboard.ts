@@ -18,9 +18,9 @@ import { client, JmapMethodError } from "@/jmap/client";
  * answers with nothing -- the two cases the dashboard tells apart.
  */
 
-export const RECEIVED_METRICS = ["queue.message-queued"] as const;
-export const SENT_METRICS = ["queue.authenticated-message-queued", "queue.dsn-queued", "queue.report-queued"] as const;
-export const MEMORY_METRIC = "server.memory";
+const RECEIVED_METRICS = ["queue.message-queued"] as const;
+const SENT_METRICS = ["queue.authenticated-message-queued", "queue.dsn-queued", "queue.report-queued"] as const;
+const MEMORY_METRIC = "server.memory";
 
 /** The window received and sent cover. */
 export const DASHBOARD_WINDOW_MS = 24 * 60 * 60 * 1000;

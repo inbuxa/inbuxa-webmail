@@ -1,7 +1,7 @@
 import type { Id, StateChange } from "./types";
 import { withBase } from "@/lib/basePath";
 
-export type PushListener = (accountId: Id, type: string, newState: string) => void;
+type PushListener = (accountId: Id, type: string, newState: string) => void;
 
 /** Connected, trying to connect, or not trying. */
 export type PushState = "connected" | "connecting" | "disconnected";

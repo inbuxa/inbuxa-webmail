@@ -7,7 +7,7 @@ import { escapeHtml, htmlToText, quoteText, replySubject, textToHtml } from "@/l
 import { hasHtmlAlternative, sanitizeEmailHtml, sanitizeEditorHtml } from "@/lib/text/html";
 import { remoteImagesAllowed, restoreBlockedImages, unproxyImages } from "@/lib/mail/remoteImages";
 import { toast } from "@/ui/toast";
-import { useMail, FULL_PROPS, BODY_PROPS } from "./mail";
+import { useMail } from "./mail";
 import { useSession } from "./session";
 import { ensureScheduledMailbox, useScheduled } from "./scheduled";
 import { formatScheduleTime, holdUntil } from "@/lib/schedule";
@@ -43,7 +43,7 @@ export interface AttachableFile {
   blobId: Id;
 }
 
-export type Priority = "high" | "normal" | "low";
+type Priority = "high" | "normal" | "low";
 
 export interface Draft {
   key: string;
@@ -119,7 +119,7 @@ export interface DlpRefusalInfo {
  * A send the server's DLP rules refused (inbuxa: `inbuxa:dlpWarning`,
  * `inbuxa:dlpBlocked`): which rules, and what they say.
  */
-export class DlpRefusal extends Error {
+class DlpRefusal extends Error {
   constructor(public info: DlpRefusalInfo) {
     super(info.rules.map((r) => r.notice).join(" ") || translate("This message wasn't sent under the server's rules"));
   }
@@ -243,7 +243,7 @@ function remoteImagesForMessage(email: Email): boolean {
   });
 }
 
-export function signatureBlock(identity: Identity | undefined, format: "html" | "text"): string {
+function signatureBlock(identity: Identity | undefined, format: "html" | "text"): string {
   if (!identity) return "";
   if (format === "text") return identity.textSignature ? `\n\n-- \n${identity.textSignature}` : "";
   if (identity.htmlSignature) return `<div class="ihm-signature" data-ihm-sig="1"><br>${sanitizeEditorHtml(identity.htmlSignature)}</div>`;
@@ -1156,10 +1156,10 @@ interface Sent {
  * back, and the server could not be asked afterwards either. Offering a plain
  * "send again" here is how one message is delivered twice.
  */
-export class SendOutcomeUnknown extends Error {}
+class SendOutcomeUnknown extends Error {}
 
 /** A Message-ID for one send, on the sending identity's domain (RFC 5322 §3.6.4). */
-export function newMessageId(fromEmail: string): string {
+function newMessageId(fromEmail: string): string {
   const domain = fromEmail.split("@")[1] || "localhost";
   return `${crypto.randomUUID()}@${domain}`;
 }
@@ -1185,7 +1185,7 @@ export function sendOutcomeUnknown(err: unknown): boolean {
  * still carrying the id is taken as sent: every path that fails a send
  * destroys the copy it created.
  */
-export async function traceSend(accountId: Id, messageId: string, justNow: boolean): Promise<{ trace: "sent" | "orphan" | "none"; emailIds: Id[] }> {
+async function traceSend(accountId: Id, messageId: string, justNow: boolean): Promise<{ trace: "sent" | "orphan" | "none"; emailIds: Id[] }> {
   const q = await client.call<{ ids: Id[] }>("Email/query", { accountId, filter: { header: ["Message-ID", messageId] } });
   const emailIds = q.ids ?? [];
   if (!emailIds.length) return { trace: "none", emailIds };
@@ -1306,8 +1306,6 @@ async function sendInternal(d: Draft, _get: () => ComposeState, opts: { retry?: 
   void mail.refreshList();
   return { held: (s.created?.s as { "inbuxa:held"?: boolean } | undefined)?.["inbuxa:held"] === true };
 }
-
-export { FULL_PROPS, BODY_PROPS };
 
 /** Composer fields for a `mailto:` URL, including cc/bcc and a quoted body. */
 export function draftFromMailto(url: string): Partial<Draft> {

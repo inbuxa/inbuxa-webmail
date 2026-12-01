@@ -8,12 +8,6 @@ export function startOfDay(d: Date): Date {
   return x;
 }
 
-export function endOfDay(d: Date): Date {
-  const x = new Date(d);
-  x.setHours(23, 59, 59, 999);
-  return x;
-}
-
 export function addDays(d: Date, n: number): Date {
   const x = new Date(d);
   x.setDate(x.getDate() + n);
@@ -34,16 +28,12 @@ export function addMinutes(d: Date, n: number): Date {
   return new Date(d.getTime() + n * 60_000);
 }
 
-export function daysInMonth(year: number, month: number): number {
+function daysInMonth(year: number, month: number): number {
   return new Date(year, month + 1, 0).getDate();
 }
 
-export function startOfMonth(d: Date): Date {
+function startOfMonth(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), 1);
-}
-
-export function endOfMonth(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999);
 }
 
 /** weekStart: 0 = Sunday, 1 = Monday */
@@ -94,7 +84,7 @@ export function toUTCDate(d: Date): string {
   return d.toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
-export function parseLocalDateTime(s: string): { y: number; mo: number; d: number; h: number; mi: number; se: number } | null {
+function parseLocalDateTime(s: string): { y: number; mo: number; d: number; h: number; mi: number; se: number } | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
   if (!m) return null;
   return { y: +m[1]!, mo: +m[2]! - 1, d: +m[3]!, h: +(m[4] ?? 0), mi: +(m[5] ?? 0), se: +(m[6] ?? 0) };
@@ -123,7 +113,7 @@ function dtf(tz: string): Intl.DateTimeFormat | null {
 }
 
 /** Offset (ms) of timezone `tz` at instant `date`. */
-export function tzOffsetMs(date: Date, tz: string): number {
+function tzOffsetMs(date: Date, tz: string): number {
   const f = dtf(tz);
   if (!f) return -date.getTimezoneOffset() * 60_000;
   const parts = f.formatToParts(date);

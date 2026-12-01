@@ -5,7 +5,7 @@ import { useCalendar, participantAddresses, type EventInstance, type SearchHit }
 import { splitByNow } from "@/lib/calendar/search";
 import { describeRule } from "@/lib/calendar/recurrence";
 import { useSettings } from "@/store/settings";
-import { addDays, addMonths, DAY_MS, endOfDay, isSameDay, isToday, monthGrid, roundToNext, startOfDay, startOfWeek, toLocalDateOnly, weekDays} from "@/lib/dates";
+import { addDays, addMonths, DAY_MS, isSameDay, isToday, monthGrid, roundToNext, startOfDay, startOfWeek, toLocalDateOnly, weekDays} from "@/lib/dates";
 import { useSwipeNav } from "@/lib/input/touch";
 import { formatMonthYear, formatTime } from "@/lib/format";
 import { formatDate, formatDateLong, formatDayMonth, formatHourLabel, formatWeekday, formatWeekdayDate } from "@/lib/datetime";
@@ -733,5 +733,3 @@ function SearchRows({ hits, past, onEvent, onEventContext }: { hits: SearchHit[]
     </>
   );
 }
-
-export { endOfDay };

@@ -3,10 +3,10 @@
 /* ------------------------------------------------------------------ */
 
 export type Id = string;
-export type UTCDate = string; // "2024-01-01T10:00:00Z"
-export type LocalDate = string; // "2024-01-01T10:00:00"
+type UTCDate = string; // "2024-01-01T10:00:00Z"
+type LocalDate = string; // "2024-01-01T10:00:00"
 
-export interface Account {
+interface Account {
   name: string;
   isPersonal: boolean;
   isReadOnly: boolean;
@@ -59,26 +59,6 @@ export interface JmapSession {
      */
     permissions?: string[];
   };
-}
-
-export interface CoreCapabilities {
-  maxSizeUpload: number;
-  maxConcurrentUpload: number;
-  maxSizeRequest: number;
-  maxConcurrentRequests: number;
-  maxCallsInRequest: number;
-  maxObjectsInGet: number;
-  maxObjectsInSet: number;
-  collationAlgorithms: string[];
-}
-
-export interface MailCapabilities {
-  maxMailboxesPerEmail: number | null;
-  maxMailboxDepth: number | null;
-  maxSizeMailboxName: number;
-  maxSizeAttachmentsPerEmail: number;
-  emailQuerySortOptions: string[];
-  mayCreateTopLevelMailbox: boolean;
 }
 
 export type Invocation = [name: string, args: Record<string, unknown>, callId: string];
@@ -163,7 +143,7 @@ export type MailboxRole =
   | "subscribed"
   | null;
 
-export interface MailboxRights {
+interface MailboxRights {
   mayReadItems: boolean;
   mayAddItems: boolean;
   mayRemoveItems: boolean;
@@ -195,12 +175,7 @@ export interface EmailAddress {
   email: string;
 }
 
-export interface EmailAddressGroup {
-  name: string | null;
-  addresses: EmailAddress[];
-}
-
-export interface EmailHeader {
+interface EmailHeader {
   name: string;
   value: string;
 }
@@ -220,7 +195,7 @@ export interface EmailBodyPart {
   subParts?: EmailBodyPart[] | null;
 }
 
-export interface EmailBodyValue {
+interface EmailBodyValue {
   value: string;
   isEncodingProblem: boolean;
   isTruncated: boolean;
@@ -308,12 +283,6 @@ export interface VacationResponse {
   htmlBody: string | null;
 }
 
-export interface SearchSnippet {
-  emailId: Id;
-  subject: string | null;
-  preview: string | null;
-}
-
 export interface EmailFilterCondition {
   inMailbox?: Id;
   inMailboxOtherThan?: Id[];
@@ -337,7 +306,7 @@ export interface EmailFilterCondition {
   header?: string[];
 }
 
-export interface FilterOperator<T> {
+interface FilterOperator<T> {
   operator: "AND" | "OR" | "NOT";
   conditions: Array<T | FilterOperator<T>>;
 }
@@ -405,7 +374,7 @@ export interface BusyPeriod {
 /* Contacts (RFC 9610 / JSContact RFC 9553)                            */
 /* ------------------------------------------------------------------ */
 
-export interface AddressBookRights {
+interface AddressBookRights {
   mayRead: boolean;
   mayWrite: boolean;
   mayShare: boolean;
@@ -423,7 +392,7 @@ export interface AddressBook {
   myRights: AddressBookRights;
 }
 
-export interface JSContactNameComponent {
+interface JSContactNameComponent {
   "@type"?: "NameComponent";
   kind: "title" | "given" | "given2" | "surname" | "surname2" | "credential" | "generation" | "separator";
   value: string;
@@ -474,7 +443,7 @@ export interface JSContactAddress {
   pref?: number;
 }
 
-export interface JSContactOrganization {
+interface JSContactOrganization {
   "@type"?: "Organization";
   name?: string;
   units?: { "@type"?: "OrgUnit"; name: string }[];
@@ -482,28 +451,28 @@ export interface JSContactOrganization {
   contexts?: Record<string, boolean>;
 }
 
-export interface JSContactTitle {
+interface JSContactTitle {
   "@type"?: "Title";
   name: string;
   kind?: "title" | "role";
   organizationId?: string;
 }
 
-export interface JSContactAnniversary {
+interface JSContactAnniversary {
   "@type"?: "Anniversary";
   kind: "birth" | "death" | "wedding" | string;
   date: { "@type"?: "PartialDate" | "Timestamp"; year?: number; month?: number; day?: number; utc?: string };
   place?: JSContactAddress;
 }
 
-export interface JSContactNote {
+interface JSContactNote {
   "@type"?: "Note";
   note: string;
   created?: string;
   author?: { name?: string; uri?: string };
 }
 
-export interface JSContactOnlineService {
+interface JSContactOnlineService {
   "@type"?: "OnlineService";
   service?: string;
   uri?: string;
@@ -524,7 +493,7 @@ export interface JSContactMedia {
   label?: string;
 }
 
-export interface JSContactRelation {
+interface JSContactRelation {
   "@type"?: "Relation";
   relation?: Record<string, boolean>;
 }
@@ -566,7 +535,7 @@ export interface ContactCard {
 /* Calendars (draft-ietf-jmap-calendars / JSCalendar RFC 8984)         */
 /* ------------------------------------------------------------------ */
 
-export interface CalendarRights {
+interface CalendarRights {
   mayReadFreeBusy: boolean;
   mayReadItems: boolean;
   mayWriteAll: boolean;
@@ -660,7 +629,7 @@ export interface JSCalendarParticipant {
   percentComplete?: number;
 }
 
-export interface JSCalendarLocation {
+interface JSCalendarLocation {
   "@type"?: "Location";
   name?: string;
   description?: string;
@@ -671,7 +640,7 @@ export interface JSCalendarLocation {
   links?: Record<string, unknown>;
 }
 
-export interface JSCalendarVirtualLocation {
+interface JSCalendarVirtualLocation {
   "@type"?: "VirtualLocation";
   name?: string;
   description?: string;
@@ -746,23 +715,11 @@ export interface ParticipantIdentity {
   isDefault: boolean;
 }
 
-export interface CalendarEventNotification {
-  id: Id;
-  created: UTCDate;
-  changedBy: { name: string; email: string | null; principalId: Id | null; calendarAddress?: string | null };
-  comment: string | null;
-  type: "created" | "updated" | "destroyed";
-  calendarEventId: Id;
-  isDraft?: boolean;
-  event: JSCalendarEvent;
-  eventPatch?: Record<string, unknown>;
-}
-
 /* ------------------------------------------------------------------ */
 /* Files (draft-ietf-jmap-filenode)                                    */
 /* ------------------------------------------------------------------ */
 
-export interface FilesRights {
+interface FilesRights {
   mayRead: boolean;
   mayAddChildren: boolean;
   mayRename: boolean;
@@ -800,13 +757,4 @@ export interface UploadResponse {
   blobId: Id;
   type: string;
   size: number;
-}
-
-export interface BlobGetResponse {
-  id: Id;
-  "data:asText"?: string | null;
-  "data:asBase64"?: string | null;
-  size?: number;
-  isEncodingProblem?: boolean;
-  isTruncated?: boolean;
 }

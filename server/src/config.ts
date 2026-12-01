@@ -437,5 +437,3 @@ export const config = {
   /* See absoluteUpstream(): follow Stalwart's advertised origin instead of pinning to ours. */
   followAdvertisedUrls: process.env.MAIL_SERVER_FOLLOW_ADVERTISED_URLS === "1",
 };
-
-export type Config = typeof config;

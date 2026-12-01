@@ -26,11 +26,6 @@ export interface MailNode {
   name: string | null;
 }
 
-export interface Nodes {
-  webmail: string;
-  mailServer: MailNode;
-}
-
 type Lookup = (host: string) => Promise<{ address: string }>;
 type Reverse = (address: string) => Promise<string[]>;
 

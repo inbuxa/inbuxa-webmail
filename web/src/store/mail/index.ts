@@ -38,11 +38,10 @@ import { pushEnabledHere } from "@/lib/notify/webpush";
  * `@/store/mail` stays the one public entry. The split below is about file
  * size -- 1,463 lines in a single module -- not about asking the 36 call sites
  * that import `useMail` to learn which half of the store a symbol moved to.
- * Anything exported before is still exported from here.
+ * Whatever those call sites import is still exported from here.
  */
-export { MAILBOX_PROPS, LIST_PROPS, FULL_PROPS, BODY_PROPS } from "./props";
+export { LIST_PROPS } from "./props";
 export { DEFAULT_SORT, type ListQuery, type ListState, type MailState } from "./types";
-export { mailboxIcon, ROLE_ORDER } from "./mailboxes";
 
 function listKey(q: { filter: EmailFilter; sort: Comparator[]; collapseThreads: boolean }): string {
   return JSON.stringify([q.filter, q.sort, q.collapseThreads]);
@@ -1172,7 +1171,7 @@ function touchBodies(ids: Id[]): void {
 }
 
 /** The state with bodies past `BODIES_KEPT` let go; the same state when there is nothing to do. */
-export function releaseBodies(s: MailState): MailState | Partial<MailState> {
+function releaseBodies(s: MailState): MailState | Partial<MailState> {
   if (bodyOrder.length <= BODIES_KEPT) return s;
   const open = new Set(s.openThreadId ? (s.threads[s.openThreadId]?.emailIds ?? []) : []);
   const emails = { ...s.emails };

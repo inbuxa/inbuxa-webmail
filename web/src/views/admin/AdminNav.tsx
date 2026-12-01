@@ -5,7 +5,7 @@ import { adminSections, type AdminSection } from "@/lib/admin/adminAccess";
 import { t } from "@/lib/i18n";
 import { usePermissions } from "./usePermissions";
 
-export const ADMIN_SECTIONS: Record<AdminSection, { group: string; label: string; icon: ReactNode }> = {
+const ADMIN_SECTIONS: Record<AdminSection, { group: string; label: string; icon: ReactNode }> = {
   dashboard: { group: "Overview", label: "Dashboard", icon: <LayoutDashboard size={20} /> },
   accounts: { group: "Directory", label: "Accounts", icon: <User size={20} /> },
   groups: { group: "Directory", label: "Groups", icon: <UsersRound size={20} /> },

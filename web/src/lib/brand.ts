@@ -53,7 +53,7 @@ export function currentAppName(): string {
  * `index.html`, `public/manifest.webmanifest` and `public/sw.js` can't import
  * this, so they carry the same value written out; keep the four in step.
  */
-export const BRAND_V = "2026-09-27a";
+const BRAND_V = "2026-09-27a";
 
 /** A brand image's URL under the mount, versioned: `brandImage("/img/logo.png")`. */
 export function brandImage(path: string): string {

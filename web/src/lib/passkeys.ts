@@ -22,7 +22,7 @@ export interface Passkey {
 }
 
 /** Why adding a passkey failed, in words for the reader. */
-export class PasskeyError extends Error {
+class PasskeyError extends Error {
   constructor(public readonly type: string, message: string) {
     super(message);
   }

@@ -33,7 +33,7 @@ export function isPrivateAddress(addr: string): boolean {
   return true;
 }
 
-export class BlockedTarget extends Error {}
+class BlockedTarget extends Error {}
 
 /**
  * Settle on one address for `hostname` and refuse it if it is somewhere we

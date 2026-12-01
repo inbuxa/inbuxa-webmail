@@ -51,9 +51,9 @@ export type Crypto =
   | { kind: "intact"; cert: Certificate; signer: SignerInfo };
 
 /** What remembering previous signers adds to it. */
-export type Trust = "first-seen" | "same-as-before" | "changed";
+type Trust = "first-seen" | "same-as-before" | "changed";
 
-export type Warning = "address-mismatch" | "certificate-expired" | "certificate-not-yet-valid";
+type Warning = "address-mismatch" | "certificate-expired" | "certificate-not-yet-valid";
 
 export interface KnownSigner {
   fingerprint: string;
@@ -71,11 +71,6 @@ export interface SignatureReport {
 }
 
 const PKCS7_SIGNATURE = new Set(["application/pkcs7-signature", "application/x-pkcs7-signature"]);
-
-/** Whether a raw message even claims to be signed — cheap, for deciding to look further. */
-export function looksSigned(root: MimePart): boolean {
-  return Boolean(findPart(root, (p) => p.contentType === "multipart/signed"));
-}
 
 /**
  * Verify the signature on a raw RFC822 message.
@@ -174,7 +169,7 @@ async function signatureHolds(cert: Certificate, signer: SignerInfo): Promise<bo
  * rather than from the integers matters: a leading zero byte is stripped in
  * DER, so r and s are frequently different lengths and neither is the answer.
  */
-export function ecdsaDerToRaw(der: Uint8Array, curve: "P-256" | "P-384" | "P-521"): Uint8Array | null {
+function ecdsaDerToRaw(der: Uint8Array, curve: "P-256" | "P-384" | "P-521"): Uint8Array | null {
   const size = curve === "P-256" ? 32 : curve === "P-384" ? 48 : 66;
   try {
     if (der[0] !== 0x30) return null;

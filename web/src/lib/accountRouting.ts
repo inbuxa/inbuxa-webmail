@@ -27,7 +27,7 @@
  */
 import type { Id } from "@/jmap/types";
 
-export interface AccountLike {
+interface AccountLike {
   /** JMAP: true when the account belongs to the authenticated user. */
   isPersonal: boolean;
   accountCapabilities?: Record<string, unknown>;

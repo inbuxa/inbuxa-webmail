@@ -42,7 +42,7 @@ export interface EventInstance {
  * Files had this right already, for the same reason and after the same
  * surprise; calendars and address books did not.
  */
-export const CALENDAR_PROPS = [
+const CALENDAR_PROPS = [
   "id",
   "name",
   "description",
@@ -1243,7 +1243,7 @@ export function subscriptionCalendarId(subId: string): string {
   return `ihm-ics:${subId}`;
 }
 
-export function isSubscriptionEvent(id: string | null | undefined): boolean {
+function isSubscriptionEvent(id: string | null | undefined): boolean {
   return Boolean(id?.startsWith("ihm-ics:"));
 }
 

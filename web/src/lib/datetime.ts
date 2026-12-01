@@ -117,13 +117,6 @@ export function resolvedLocale(): string | undefined {
   return prefs.locale || uiLanguage || serverLocale || undefined;
 }
 
-/** Where the effective locale came from — used to label the "Automatic" option. */
-export function localeSource(): "explicit" | "server" | "browser" {
-  if (prefs.locale) return "explicit";
-  if (serverLocale) return "server";
-  return "browser";
-}
-
 export function browserLocale(): string {
   try {
     return new Intl.DateTimeFormat().resolvedOptions().locale;
@@ -194,7 +187,7 @@ function num(value: number, digits: number): string {
 }
 
 /** Time-of-day options honoring the 12h/24h preference. */
-export function timeOptions(): Intl.DateTimeFormatOptions {
+function timeOptions(): Intl.DateTimeFormatOptions {
   switch (prefs.timeFormat) {
     case "24":
       return { hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
@@ -217,7 +210,7 @@ export function uses24Hour(): boolean {
   }
 }
 
-export function isAutoDateFormat(): boolean {
+function isAutoDateFormat(): boolean {
   return prefs.dateFormat === "auto";
 }
 

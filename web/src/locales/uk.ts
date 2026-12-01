@@ -1416,7 +1416,6 @@ export const catalog: Catalog = {
     "{status}: {start} – {end}": "{status}: {start} – {end}",
     "Unavailable": "Недоступний",
     "Attachment": "Вкладення",
-    "QR code": "QR-код",
     "Draft discarded": "Чернетку видалено",
     "Draft saved": "Чернетку збережено",
     "Emptying folder…": "Тека очищується…",

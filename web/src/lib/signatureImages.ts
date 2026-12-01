@@ -5,7 +5,7 @@
  * turns such references into inline cid: parts when sending.
  */
 import { CAP, client, setErrorMessage } from "@/jmap/client";
-import type { FileNode, QueryResponse, SetResponse } from "@/jmap/types";
+import type { FileNode, SetResponse } from "@/jmap/types";
 import { fileCreate } from "@/lib/filenode";
 import { ensureFolder, nodeBlobId } from "@/lib/appFolder";
 import { useSession } from "@/store/session";
@@ -84,5 +84,3 @@ export async function loadStoredSignature(blobId: string, type = "text/html"): P
   if (!accountId) throw new Error("no account");
   return client.fetchBlobText(accountId, blobId, type);
 }
-
-export type { QueryResponse };

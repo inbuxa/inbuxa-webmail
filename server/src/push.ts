@@ -72,7 +72,7 @@ let sweeper: NodeJS.Timeout | null = null;
  */
 export const ALIVE_FRAME = "event: ping\ndata: {}\n\n";
 
-export function pushEnabled(): boolean {
+function pushEnabled(): boolean {
   return config.pushMode === "subscribe" && !!config.pushUrl;
 }
 

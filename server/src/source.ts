@@ -11,7 +11,7 @@
  */
 
 /** A full commit id: 40 hex digits (SHA-1) or 64 (SHA-256). */
-export function isCommitId(revision: string | null | undefined): revision is string {
+function isCommitId(revision: string | null | undefined): revision is string {
   return typeof revision === "string" && /^([0-9a-f]{40}|[0-9a-f]{64})$/i.test(revision);
 }
 
