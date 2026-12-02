@@ -10,7 +10,7 @@ import { unsubscribeAccount, unsubscribeThisDevice } from "@/lib/notify/webpush"
 import { clearAllData, clearSignedInData, setDeviceTrusted } from "@/lib/storage";
 import { startIdleLogout, stopIdleLogout } from "@/lib/idleLogout";
 import { delegationOf, type Delegation } from "@/lib/delegation";
-import { withBase } from "@/lib/basePath";
+import { appUrl, withBase } from "@/lib/basePath";
 import { findSharedMail, sharedMailCandidates, type SharedMailAccount } from "@/lib/sharedMail";
 
 type AuthStatus = "loading" | "anonymous" | "authenticated";
@@ -94,8 +94,8 @@ async function openFromNotification(accounts: SignedInAccount[]): Promise<void> 
   launchParams = null;
   const wanted = params?.get("account");
   if (!params || !wanted) return;
-  const raw = params.get("next") ?? "";
-  const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : withBase("/mail");
+  // Only somewhere inside the app: the address came from a link anyone could write
+  const next = appUrl(params.get("next") ?? "") ?? withBase("/mail");
   const account = accounts.find((a) => a.id === wanted);
   if (account && !account.front) {
     await apiFetch(`/api/auth/accounts/${encodeURIComponent(wanted)}/front`, { method: "POST" });

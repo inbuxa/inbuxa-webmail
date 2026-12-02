@@ -932,6 +932,9 @@ useSession.subscribe((s) => {
 // Harvest recent recipients from Sent when the mail store learns about them.
 useMail.subscribe((s, prev) => {
   if (s.emails === prev.emails) return;
+  // Only the reader's own Sent: a delegated or shared mailbox in view is
+  // someone else's correspondence, not the reader's suggestions
+  if (!s.accountId || s.accountId !== useSession.getState().accountId) return;
   const sentId = s.roleId("sent");
   if (!sentId) return;
   // cheap: only look at newly-added emails in Sent
