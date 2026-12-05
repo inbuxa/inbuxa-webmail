@@ -22,6 +22,8 @@ import { scheduledMailboxIdFrom, useScheduled } from "@/store/scheduled";
 import { plural, t as translate, tNode } from "@/lib/i18n";
 import { mailboxDisplayName } from "@/lib/mailbox/mailboxName";
 import { brandImage } from "@/lib/brand";
+import { messageMoveReplaces } from "@/lib/backStack";
+import { isInstalledApp } from "@/lib/mailhandler";
 
 export function MailView({ mailboxId, threadId, search }: { mailboxId?: string; threadId?: string; search?: boolean }) {
   const [, navigate] = useLocation();
@@ -146,9 +148,13 @@ export function MailView({ mailboxId, threadId, search }: { mailboxId?: string; 
       if (search) params.set("q", q);
       if (tid && messageId) params.set("m", messageId);
       const qs = params.size ? `?${params}` : "";
-      navigate(tid ? `${base}/${tid}${qs}` : `${base}${qs}`);
+      // In the installed app one message replaces another, and closing one
+      // replaces it with its list, or steps back to the list when that is
+      // the page behind (#188): Back then never reopens a message just
+      // archived, moved or reported.
+      navigate(tid ? `${base}/${tid}${qs}` : `${base}${qs}`, { replace: messageMoveReplaces(isInstalledApp(), Boolean(threadId)) });
     },
-    [navigate, search, mailboxId, q],
+    [navigate, search, mailboxId, q, threadId],
   );
 
   /**

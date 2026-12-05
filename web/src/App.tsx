@@ -26,7 +26,7 @@ import { plural, t, useLanguageVersion, whenLanguageReady } from "@/lib/i18n";
 import { confirmLeaveUnsaved, hasUnsavedChanges } from "@/lib/unsavedChanges";
 import { BASE_PATH, withBase } from "@/lib/basePath";
 import { viewingIn, withPositions, withViewing } from "@/lib/accountHistory";
-import { inboxIdOf, isHome, stepsBackHome, withBehind } from "@/lib/backStack";
+import { inboxIdOf, isHome, stepsBackHome, stepsBackTo, withBehind } from "@/lib/backStack";
 import { isInstalledApp } from "@/lib/mailhandler";
 import { DEFAULT_APP_NAME } from "@/lib/brand";
 
@@ -111,15 +111,18 @@ export function App() {
           const path = window.location.pathname;
           const from = BASE_PATH && path.startsWith(BASE_PATH) ? path.slice(BASE_PATH.length) || "/" : path;
           const inboxId = inboxIdOf(useMail.getState().mailboxes);
+          const installed = isInstalledApp();
           // Only from a page showing the account in view: one Back has just
           // moved to while a message being written kept the account isn't.
-          if (viewingIn(current) === viewing && stepsBackHome(from, String(to), inboxId, isInstalledApp(), replace, current, viewing)) {
+          // Going to the very page behind this one is a step back to it, as is
+          // going to the inbox with the inbox behind (#188, #142).
+          if (viewingIn(current) === viewing && (stepsBackTo(String(to), installed, current, viewing) || stepsBackHome(from, String(to), inboxId, installed, replace, current, viewing))) {
             window.history.back();
             return;
           }
           let state = withViewing(options?.state, viewing);
           state = withPositions(state, current, replace, viewing);
-          state = withBehind(state, current, replace, isHome(from, inboxId), viewingIn(current));
+          state = withBehind(state, current, replace, isHome(from, inboxId), viewingIn(current), from + window.location.search);
           navigate(to, { ...options, state });
         };
         if (!hasUnsavedChanges()) {
