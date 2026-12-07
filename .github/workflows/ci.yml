@@ -104,8 +104,8 @@ jobs:
   # ----------------------------------------------------------- release ------
   # Only for `inbuxa-v` tags. The tag has to name its own commit's version, so
   # the image, the release and the About screen all agree, and the commit has
-  # to be on main, so a release never describes code that was not reviewed
-  # onto the default branch.
+  # to be on main, or on release/2026 for the 2026 line's security fixes, so a
+  # release never describes code that was not reviewed onto either branch.
   version:
     if: ${{ vars.BUILD_ON == 'github' && startsWith(github.ref, 'refs/tags/inbuxa-v') }}
     runs-on: ubuntu-latest
@@ -127,8 +127,9 @@ jobs:
           V="$(node scripts/version.mjs)"
           want="inbuxa-v${V/+/-}"
           [ "$TAG" = "$want" ] || { echo "::error::$TAG does not name this commit's version; expected $want"; exit 1; }
-          git merge-base --is-ancestor "$(git rev-parse "${TAG}^{commit}")" origin/main \
-            || { echo "::error::$TAG is not on main"; exit 1; }
+          c="$(git rev-parse "${TAG}^{commit}")"
+          git merge-base --is-ancestor "$c" origin/main || git merge-base --is-ancestor "$c" origin/release/2026 \
+            || { echo "::error::$TAG is not on main or release/2026"; exit 1; }
           echo "version=$V" >> "$GITHUB_OUTPUT"
           # A Docker tag may not contain '+', so build metadata becomes '-'.
           echo "docker_tag=${V/+/-}" >> "$GITHUB_OUTPUT"

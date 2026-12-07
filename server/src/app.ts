@@ -13,6 +13,7 @@ import { fetchPermissions } from "./permissionSchema.js";
 import { administrationAllowed, gateAdministration, grantsAdministration } from "./adminGate.js";
 import { SessionStore, accountKey, type SessionBackend, type LiveSession } from "./sessions.js";
 import { RateLimiter } from "./ratelimit.js";
+import { InFlightLimit } from "./inflight.js";
 import { rateLimitKey, resolveClientIp } from "./clientip.js";
 import { safeEqual } from "./crypto.js";
 import {
@@ -1318,6 +1319,17 @@ export function createApp(basePath = config.basePath): Hono<Env> {
   // ---------- Push (Server-Sent Events) ----------
   api.get("/events", requireSession, async (c) => {
     const session = c.get("session");
+    const out = (c.env as { outgoing?: import("node:http").ServerResponse }).outgoing;
+    // Each stream is held open for as long as the tab is, so a cap on how many
+    // one session holds at once is what bounds them; see MAX_STREAMS_PER_SESSION.
+    const release = eventStreams.acquire(session.id);
+    if (!release) {
+      c.header("Retry-After", "30");
+      return c.json({ error: "too_many_streams" }, 429);
+    }
+    // However the stream ends: the tab goes, the upstream ends, an error answer
+    if (out) out.once("close", release);
+    else c.req.raw.signal.addEventListener("abort", release);
     const types = c.req.query("types") ?? "*";
     const closeafter = c.req.query("closeafter") ?? "no";
     const ping = c.req.query("ping") ?? "30";
@@ -1328,8 +1340,7 @@ export function createApp(basePath = config.basePath): Hono<Env> {
       // served by fan-out and holds nothing upstream. Otherwise it gets its own
       // relay, and is moved to fan-out the moment the account verifies.
       const accountId = upstream.primaryAccounts?.["urn:ietf:params:jmap:mail"];
-      const out = (c.env as { outgoing: import("node:http").ServerResponse }).outgoing;
-      if (accountId && pushAttach(session.username, accountId, pushCredential(session), out)) {
+      if (accountId && out && pushAttach(session.username, accountId, pushCredential(session), out)) {
         out.writeHead(200, SSE_HEADERS);
         out.flushHeaders();
         out.write(": subscribed\n\n");
@@ -1565,6 +1576,20 @@ async function readGated(stream: ReadableStream<Uint8Array>): Promise<string> {
 }
 
 const PASSTHROUGH_HEADERS = new Set(["content-type", "content-disposition", "content-language", "etag", "last-modified", "retry-after"]);
+
+/**
+ * How many live-update streams one session may hold open at once. A tab holds
+ * one, so this is a number of tabs, with room to spare: after a laptop wakes
+ * or changes network, the streams it had can stay open here for minutes until
+ * the connection is found dead, while its tabs have already reconnected. Past
+ * the cap a new stream is refused (429) rather than the oldest closed: a
+ * closed tab reconnects at once and would close another, round and round,
+ * while a refused one backs off and gets in when a slot frees. Each stream
+ * otherwise holds a socket here, memory, and often a connection to the mail
+ * server, so without a cap one session could open thousands.
+ */
+export const MAX_STREAMS_PER_SESSION = 16;
+const eventStreams = new InFlightLimit(MAX_STREAMS_PER_SESSION);
 
 /**
  * Hold a push stream open with the least machinery that will do it.
