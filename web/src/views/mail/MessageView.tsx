@@ -20,7 +20,7 @@ import { LlmOpinionBanner, LlmOpinionDetail, llmBannerOpinion } from "./LlmOpini
 import { formatFullDate, formatListDate, formatSize } from "@/lib/format";
 import { displayName, domainOf, formatAddress } from "@/lib/address";
 import { remoteImagesAllowed } from "@/lib/mail/remoteImages";
-import { EMAIL_BASE_CSS, TEXT_EMAIL_CSS, hasHtmlAlternative, htmlDeclaresColors, markDarkSurfacesWithoutInk, markKeptSurfaces, sanitizeEmailHtml } from "@/lib/text/html";
+import { EMAIL_BASE_CSS, TEXT_EMAIL_CSS, dropInlinePriority, hasHtmlAlternative, htmlDeclaresColors, markDarkSurfacesWithoutInk, markKeptSurfaces, sanitizeEmailHtml } from "@/lib/text/html";
 import { openableInTab, previewKind } from "@/lib/preview";
 // Loaded when first opened: it is not needed to show mail, and it is not small.
 const FilterFromMessageDialog = lazy(() => import("./FilterFromMessage").then((m) => ({ default: m.FilterFromMessageDialog })));
@@ -588,7 +588,12 @@ function HtmlBody({ html, bodyStyle, themed, forced, onShowImages, onFollowLink 
     const container = root.querySelector(".ihm-email-root") as HTMLElement | null;
     // Tell the sender's painted surfaces apart from the sheets they sit on,
     // before anything below reshapes the tree.
-    if (forced && container) markKeptSurfaces(container);
+    if (forced && container) {
+      markKeptSurfaces(container);
+      // A color the sender marked !important in a style attribute would
+      // otherwise beat the theme (ihasmail #79).
+      dropInlinePriority(container);
+    }
     // Dark bars with no text color of their own would carry the card's dark
     // ink (#150), themed or not.
     if (container) markDarkSurfacesWithoutInk(container);
