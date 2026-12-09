@@ -149,11 +149,73 @@ function requiredExtensions(rules: SieveRule[]): string[] {
 
 const SCRIPT_HEADER = "# ihasmail filters v1 - edit with care; rules are stored in the `# rule:` comments";
 
-export function rulesToSieve(rules: SieveRule[]): string {
+/**
+ * The script the server writes for out of office, and the reason filters and
+ * out of office used to switch each other off.
+ *
+ * Only one Sieve script can be active. Turning out of office on makes
+ * `vacation` the active one, which switched the filters off; saving filters
+ * made ours the active one, which switched out of office off. Neither said so.
+ *
+ * So while out of office is on, ours runs `vacation` with `include`. Only
+ * while it is on: the server reads out of office as on only while `vacation`
+ * itself is active, and turning it off leaves the reply in the script, so an
+ * include that stayed would go on answering mail. The Out of office page
+ * rewrites ours whenever it saves, and reads "on" from ours while ours is the
+ * script doing the replying.
+ *
+ * The account can't modify `vacation` (the server refuses) but can delete it,
+ * which takes out of office with it.
+ */
+export const VACATION_SCRIPT = "vacation";
+
+export function isServerScript(s: { name: string }): boolean {
+  return s.name === VACATION_SCRIPT;
+}
+
+/** The line that runs the server's script from inside ours. `:optional`, so a script deleted since is not an error. */
+function includeLine(name: string): string {
+  return `include :personal :optional ${sieveString(name)};`;
+}
+
+/** Which server script one of our scripts runs, or null. */
+export function includedScript(content: string): string | null {
+  for (const line of content.replace(/\r\n/g, "\n").split("\n")) {
+    if (line.startsWith("# rule:")) break;
+    const m = /^include :personal :optional "((?:[^"\\]|\\.)*)";$/.exec(line);
+    if (m) return m[1]!.replace(/\\(.)/g, "$1");
+  }
+  return null;
+}
+
+/**
+ * Which server script ours should run: `vacation` while out of office is on.
+ *
+ * @param ourContent what our script holds now, if it exists. While ours does
+ *        the replying, that is the only record that out of office is on: the
+ *        server reports it as off.
+ * @param vacationOn the state out of office is being set to, when that is the
+ *        change being made; otherwise it is worked out from the scripts.
+ */
+export function includeFor(scripts: Array<{ name: string; isActive: boolean }>, ourContent: string | undefined, vacationOn?: boolean): string | null {
+  const vacation = scripts.find(isServerScript);
+  if (!vacation) return null;
+  const on = vacationOn ?? (vacation.isActive || includedScript(ourContent ?? "") === VACATION_SCRIPT);
+  return on ? VACATION_SCRIPT : null;
+}
+
+export function rulesToSieve(rules: SieveRule[], include: string | null = null): string {
   const ext = requiredExtensions(rules);
+  if (include) {
+    ext.push("include");
+    ext.sort();
+  }
   const lines: string[] = [SCRIPT_HEADER];
   if (ext.length) lines.push(`require [${ext.map(sieveString).join(", ")}];`);
   lines.push("");
+  // First, so out of office answers the same mail it answered before there
+  // were filters.
+  if (include) lines.push(includeLine(include), "");
   for (const r of rules) {
     lines.push(`# rule:${JSON.stringify(r)}`);
     if (!r.enabled) {
@@ -214,12 +276,22 @@ export function scriptDamage(content: string): string | null {
   const lines = content.replace(/\r\n/g, "\n").split("\n");
   let i = 0;
   let hadRequire = false;
+  let required: string[] = [];
   if (lines[0] === SCRIPT_HEADER) {
     i = 1;
     hadRequire = lines[i]?.startsWith("require ") ?? false;
-    if (hadRequire) i++;
+    if (hadRequire) {
+      required = [...lines[i]!.matchAll(/"([^"]*)"/g)].map((m) => m[1]!);
+      i++;
+    }
     if (lines[i] !== "") return "breaks off in its opening lines";
     i++;
+    // The server's script, run from ours: one line and a blank one.
+    if (lines[i]?.startsWith("include ")) {
+      i++;
+      if (lines[i] !== "") return "breaks off in its opening lines";
+      i++;
+    }
   } else {
     // Header edited away but the rule comments kept. Still ours to walk.
     i = lines.findIndex((l) => l.startsWith("# rule:"));
@@ -267,7 +339,8 @@ export function scriptDamage(content: string): string | null {
   }
   // A require line is written only for rules that need it, so one standing over
   // no rules at all means the rules it was written for are gone.
-  if (hadRequire && seen === 0) return "breaks off before the first rule";
+  // `include` is the exception: it is there for the server's script, not for a rule.
+  if (hadRequire && seen === 0 && required.some((x) => x !== "include")) return "breaks off before the first rule";
   return null;
 }
 
