@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMail } from "@/store/mail";
+import { useSieve } from "@/store/sieve";
 import { Switch } from "@/ui/misc";
 import { toast } from "@/ui/toast";
 import { toInputDateTime, fromInputDateTime, toUTCDate } from "@/lib/dates";
@@ -11,6 +12,12 @@ export function VacationSettings() {
   const vacation = useMail((s) => s.vacation);
   const load = useMail((s) => s.loadVacation);
   const save = useMail((s) => s.saveVacation);
+  /*
+   * Out of office reads as off on the server while it replies through the
+   * filter script, so the filters are asked as well. Only this account's.
+   */
+  const accountId = useMail((s) => s.accountId);
+  const viaFilters = useSieve((s) => s.accountId === accountId && s.vacationRunsThroughFilters());
   const [enabled, setEnabled] = useState(false);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
@@ -21,10 +28,13 @@ export function VacationSettings() {
 
   useEffect(() => {
     void load();
+    if (!useSieve.getState().accountId) void useSieve.getState().init();
   }, [load]);
   useEffect(() => {
+    if (vacation) setEnabled(vacation.isEnabled || viaFilters);
+  }, [vacation, viaFilters]);
+  useEffect(() => {
     if (!vacation) return;
-    setEnabled(vacation.isEnabled);
     setSubject(vacation.subject ?? "");
     setBody(vacation.textBody ?? "");
     setFrom(vacation.fromDate ? toInputDateTime(new Date(vacation.fromDate)) : "");
