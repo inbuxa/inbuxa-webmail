@@ -1545,6 +1545,7 @@ export const catalog: Catalog = {
 		"star it": "yıldız ekle",
 		"stop": "durdur",
 		"tell us about it": "bize bildirin",
+		"If anything in this translation reads wrongly, {report}.": "Bu çeviride yanlış görünen bir şey varsa {report}.",
 		"tenant administrators": "kiracı yöneticileri",
 		"the default roles": "varsayılan roller",
 		"then": "sonra",
