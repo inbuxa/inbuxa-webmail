@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { chmodSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { assertImmutable } from "./config.js";
+import { assertImmutable, assertNoRenamedEnv } from "./config.js";
 
 function tempRoot(): string {
   return mkdtempSync(join(tmpdir(), "ihasmail-immutable-"));
@@ -37,4 +37,25 @@ test("IMMUTABLE accepts a root it cannot write to", () => {
     chmodSync(root, 0o755);
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("an old variable name refuses to start, naming the new one", () => {
+  assert.throws(
+    () => assertNoRenamedEnv({ STALWART_URL: "https://mail.example.org" }),
+    /STALWART_URL is now MAIL_SERVER_URL/,
+  );
+});
+
+test("every old name set is listed at once", () => {
+  assert.throws(
+    () => assertNoRenamedEnv({ STALWART_SERVERS_FILE: "/x.json", STALWART_ADMIN_URL: "", STALWART_FOLLOW_ADVERTISED_URLS: "1" }),
+    (err: Error) =>
+      /STALWART_SERVERS_FILE is now MAIL_SERVERS_FILE/.test(err.message) &&
+      /STALWART_ADMIN_URL is now ADMIN_URL/.test(err.message) &&
+      /STALWART_FOLLOW_ADVERTISED_URLS is now MAIL_SERVER_FOLLOW_ADVERTISED_URLS/.test(err.message),
+  );
+});
+
+test("the new names alone start", () => {
+  assert.doesNotThrow(() => assertNoRenamedEnv({ MAIL_SERVER_URL: "https://mail.example.org", ADMIN_URL: "https://admin.example.org" }));
 });

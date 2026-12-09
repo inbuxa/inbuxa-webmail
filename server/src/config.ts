@@ -76,6 +76,30 @@ if (!appSecret || appSecret === "change-me") {
   );
 }
 
+/**
+ * ihasmail's names for four settings, and the names this webmail reads.
+ * Left set, an old name would be ignored without a word: with MAIL_SERVER_URL
+ * unset, the webmail would start against the placeholder address. So the
+ * old names refuse to start instead of being read as aliases.
+ */
+export const RENAMED_ENV: Readonly<Record<string, string>> = {
+  STALWART_URL: "MAIL_SERVER_URL",
+  STALWART_SERVERS_FILE: "MAIL_SERVERS_FILE",
+  STALWART_ADMIN_URL: "ADMIN_URL",
+  STALWART_FOLLOW_ADVERTISED_URLS: "MAIL_SERVER_FOLLOW_ADVERTISED_URLS",
+};
+
+export function assertNoRenamedEnv(vars: Record<string, string | undefined>): void {
+  const found = Object.keys(RENAMED_ENV).filter((name) => vars[name] !== undefined);
+  if (found.length === 0) return;
+  const lines = found.map((name) => `  ${name} is now ${RENAMED_ENV[name]}`);
+  throw new Error(
+    `Renamed environment variable${found.length > 1 ? "s" : ""} set. Rename, then start again:\n${lines.join("\n")}`,
+  );
+}
+
+assertNoRenamedEnv(process.env);
+
 const stalwartUrl = env("MAIL_SERVER_URL", "https://mail.example.com").replace(/\/+$/, "");
 
 /**
