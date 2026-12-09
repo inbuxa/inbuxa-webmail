@@ -51,8 +51,11 @@ export const UI_LANGUAGES: readonly UiLanguage[] = [
   { tag: "tr", name: "Türkçe" },
 ];
 
-/** Where to report a bad translation. Beta languages depend on it. */
-export const TRANSLATION_ISSUE_URL = "https://git.coffeylabs.org/coffey-labs/ihasmail/issues/new?title=Translation%3A%20";
+/**
+ * Where to report a bad translation. The Appearance page offers it for every
+ * language but English, Beta or not, and Beta languages depend on it.
+ */
+export const TRANSLATION_ISSUE_URL = "https://git.coffeylabs.org/inbuxa/inbuxa-webmail/issues/new?title=Translation%3A%20";
 
 export const DEFAULT_UI_LANGUAGE = "en";
 
