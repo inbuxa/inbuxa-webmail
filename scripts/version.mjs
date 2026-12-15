@@ -106,7 +106,7 @@ export function versionFromGit(release) {
 const COMMIT = /^([0-9a-f]{40}|[0-9a-f]{64})$/i;
 
 /**
- * The commit this build was made from, for `/.well-known/source`: what the
+ * The commit this build was made from, for `/.well-known/source-offer`: what the
  * environment was told (INBUXA_REVISION, passed like IHASMAIL_VERSION), else
  * git's HEAD in a checkout with nothing uncommitted. Null otherwise: a commit
  * with local changes on top doesn't name what runs.

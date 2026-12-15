@@ -254,7 +254,7 @@ VERSION="${IHASMAIL_VERSION:-$(version_from_git)}"
 # correctly.
 TAG="${VERSION//+/-}"
 echo "==> building $(git log --oneline -1) as v$VERSION"
-# The commit, for /.well-known/source; none for a tree with uncommitted changes.
+# The commit, for /.well-known/source-offer; none for a tree with uncommitted changes.
 REVISION=""
 [ -z "$(git status --porcelain --untracked-files=no)" ] && REVISION="$(git rev-parse HEAD)"
 docker build \

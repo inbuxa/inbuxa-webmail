@@ -347,7 +347,7 @@ export const config = {
   sourceUrl: env("SOURCE_URL", "https://git.coffeylabs.org/inbuxa/inbuxa-webmail"),
   /**
    * ihasmail-inbuxa: the commit this build was made from, named beside
-   * `sourceUrl` in `/.well-known/source`. Set by the image build from
+   * `sourceUrl` in `/.well-known/source-offer`. Set by the image build from
    * `--build-arg INBUXA_REVISION`; a clean checkout asks git. Null when
    * neither can say, and then there is no source document. See source.ts.
    */

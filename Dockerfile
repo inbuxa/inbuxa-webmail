@@ -37,7 +37,7 @@ FROM mirror.gcr.io/library/node:26-alpine AS runtime
 # Re-declared: an ARG does not cross stages.
 ARG IHASMAIL_VERSION=""
 ARG BASE_PATH=""
-# The commit being built, for /.well-known/source; passed like the version,
+# The commit being built, for /.well-known/source-offer; passed like the version,
 # for the same reason. Left empty, there is no source document.
 ARG INBUXA_REVISION=""
 ENV NODE_ENV=production \
