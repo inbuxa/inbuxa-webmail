@@ -1484,9 +1484,16 @@ api.get("/ics", requireSession, apiRateLimited, icsProxyHandler);
 
   app.route(`${basePath}/api`, api);
 
+  // ihasmail-inbuxa: the name used before the IANA expert asked for a more
+  // specific one; it moves to source-offer. Remove in 27.7.
+  app.on(["GET", "HEAD"], "/.well-known/source", (c) => {
+    c.header("Access-Control-Allow-Origin", "*");
+    return c.redirect("/.well-known/source-offer", 308);
+  });
+
   // ihasmail-inbuxa: where this build's source is. At the host's root whatever
   // the base path, since that's where the well-known address is; see source.ts.
-  app.on(["GET", "HEAD"], "/.well-known/source", (c) => {
+  app.on(["GET", "HEAD"], "/.well-known/source-offer", (c) => {
     const doc = sourceDocument({ version: config.version, repository: config.sourceUrl, revision: config.revision });
     if (!doc) return c.json({ error: "not_found" }, 404);
     c.header("Content-Type", "application/json");

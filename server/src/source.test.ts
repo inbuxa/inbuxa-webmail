@@ -31,7 +31,7 @@ test("served at the root, public and uncached", async (t) => {
   });
   config.revision = COMMIT;
   for (const basePath of ["", "/mail"]) {
-    const res = await createApp(basePath).request("/.well-known/source");
+    const res = await createApp(basePath).request("/.well-known/source-offer");
     assert.equal(res.status, 200, basePath);
     assert.match(res.headers.get("content-type") ?? "", /^application\/json/);
     assert.equal(res.headers.get("access-control-allow-origin"), "*");
@@ -48,6 +48,15 @@ test("a build without its commit answers 404, not the app", async (t) => {
     config.revision = was;
   });
   config.revision = null;
-  const res = await createApp("").request("/.well-known/source");
+  const res = await createApp("").request("/.well-known/source-offer");
   assert.equal(res.status, 404);
+});
+
+test("the old name redirects to source-offer", async () => {
+  for (const method of ["GET", "HEAD"]) {
+    const res = await createApp("/mail").request("/.well-known/source", { method });
+    assert.equal(res.status, 308, method);
+    assert.equal(res.headers.get("location"), "/.well-known/source-offer");
+    assert.equal(res.headers.get("access-control-allow-origin"), "*");
+  }
 });

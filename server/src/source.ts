@@ -1,6 +1,6 @@
 /**
- * ihasmail-inbuxa: `/.well-known/source`, what this webmail runs and where its
- * source is, in the form https://coffeylabs.org/specs/well-known-source/
+ * ihasmail-inbuxa: `/.well-known/source-offer`, what this webmail runs and
+ * where its source is, in the form https://coffeylabs.org/specs/source-offer/1/
  * gives it.
  *
  * It names SOURCE_URL as the repository and the commit the build was made
