@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contactFromAddress, contactPhoto, nameParts, withPhoto } from "../contacts";
+import { contactFromAddress, contactLetter, contactPhoto, groupByLetter, nameParts, sortKey, withPhoto } from "../contacts";
 import type { ContactCard } from "@/jmap/types";
 
 const parts = (name: string | null, email = "a@b.io") =>
@@ -64,5 +64,37 @@ describe("withPhoto", () => {
   it("is read back by contactPhoto", () => {
     const card = { id: "c1", media: withPhoto(undefined, photo) } as unknown as ContactCard;
     expect(contactPhoto(card, "a1")).toBe(photo.dataUrl);
+  });
+});
+
+describe("contact letter headings (inbuxa-webmail#202)", () => {
+  const card = (name: string) => contactFromAddress({ name, email: `${name.length}@example.org` }) as ContactCard;
+  // The same order the contacts store hands the list in.
+  const sorted = (names: string[]) => names.map(card).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+
+  it("files an accented letter under its base letter", () => {
+    expect(contactLetter(card("Ärzte Nord"))).toBe("A");
+    expect(contactLetter(card("Ångström Lab"))).toBe("A");
+    expect(contactLetter(card("Émile Zola"))).toBe("E");
+    expect(contactLetter(card("Øystein Berg"))).toBe("O");
+    expect(contactLetter(card("Łukasz Nowak"))).toBe("L");
+    expect(contactLetter(card("Šárka Malá"))).toBe("S");
+  });
+
+  it("puts anything that is not a Latin letter under #", () => {
+    expect(contactLetter(card("1st Floor Desk"))).toBe("#");
+    expect(contactLetter(card("Ольга Петрова"))).toBe("#");
+    expect(contactLetter(card("山田 太郎"))).toBe("#");
+  });
+
+  it("gives each letter one heading, even where the sort splits it", () => {
+    // localeCompare puts "ärzte" between "anna" and "axel".
+    const groups = groupByLetter(sorted(["Axel", "Bob", "Ärzte", "Anna", "Ольга", "1st Floor", "Émile", "Eve"]));
+    const letters = groups.map((g) => g.letter);
+    expect(new Set(letters).size).toBe(letters.length);
+    expect(letters).toEqual(["#", "A", "B", "E"]);
+    const a = groups.find((g) => g.letter === "A")!.items.map((c) => c.name?.full);
+    expect(a).toEqual(["Anna", "Ärzte", "Axel"]);
+    expect(groups.find((g) => g.letter === "#")!.items.map((c) => c.name?.full)).toEqual(["1st Floor", "Ольга"]);
   });
 });
