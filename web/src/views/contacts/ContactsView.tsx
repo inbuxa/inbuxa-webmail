@@ -5,7 +5,7 @@ import { useContacts } from "@/store/contacts";
 import { setErrorMessage } from "@/jmap/client";
 import { useCompose } from "@/store/compose";
 import type { ContactCard } from "@/jmap/types";
-import { contactDisplayName, contactEmails, contactPhoto, formatAddressLines, sortKey, toVCard } from "@/lib/contacts";
+import { contactDisplayName, contactEmails, contactPhoto, formatAddressLines, groupByLetter, toVCard } from "@/lib/contacts";
 import { formatDate, formatDateLong } from "@/lib/datetime";
 import { Avatar, Empty, Spinner, useIsNarrow } from "@/ui/misc";
 import { confirmDialog } from "@/ui/dialog";
@@ -108,17 +108,7 @@ export function ContactsView({ id }: { id?: string }) {
     ? contacts.cards[id] ?? Object.entries(contacts.sharedCards).find(([key]) => key.endsWith(`:${id}`))?.[1]
     : undefined;
   const books = Object.values(contacts.books).sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
-  const groups = useMemo(() => {
-    const out: Array<{ letter: string; items: ContactCard[] }> = [];
-    for (const c of list) {
-      const letter = (sortKey(c)[0] ?? "#").toUpperCase();
-      const key = /[A-Z]/.test(letter) ? letter : "#";
-      const g = out[out.length - 1];
-      if (g && g.letter === key) g.items.push(c);
-      else out.push({ letter: key, items: [c] });
-    }
-    return out;
-  }, [list]);
+  const groups = useMemo(() => groupByLetter(list), [list]);
   /* Ticked *and* on screen. A selection outlives a search box being typed
      into, and deleting rows that scrolled out of view is not what the count
      on the bar promised. */
