@@ -87,6 +87,45 @@ export function sortKey(c: ContactCard, by: "surname" | "given" = "given"): stri
   return (k.trim() || contactDisplayName(c)).toLowerCase();
 }
 
+/* Letters that carry no accent mark to strip but still read as a Latin
+   letter, so "Øystein" files under O and "Łukasz" under L. */
+const BASE_LETTER: Record<string, string> = { Æ: "A", Đ: "D", Ð: "D", Ħ: "H", Ł: "L", Ø: "O", Œ: "O", Þ: "T" };
+
+/**
+ * The heading a contact is listed under: its first letter with any accent
+ * taken off (Ä, Á and Å under A), or "#" for anything that is not a Latin
+ * letter.
+ */
+export function contactLetter(c: ContactCard): string {
+  const first = [...sortKey(c).normalize("NFD")][0];
+  if (!first) return "#";
+  const upper = first.toUpperCase().charAt(0);
+  const letter = BASE_LETTER[upper] ?? upper;
+  return /^[A-Z]$/.test(letter) ? letter : "#";
+}
+
+/**
+ * Split a sorted list under letter headings, one heading per letter.
+ *
+ * The sort and the headings don't always agree: localeCompare puts "ärzte"
+ * between "anna" and "axel", and a name in another script can land among the
+ * Latin ones. Starting a new heading every time the letter changed gave two
+ * "A" headings, and with the letter as the React key the repeated key left
+ * stale rows on screen after a search (inbuxa-webmail#202). Each letter
+ * collects its contacts wherever they sit in the list, so a heading only
+ * appears once, and the headings keep the order of their first contact.
+ */
+export function groupByLetter(cards: ContactCard[]): Array<{ letter: string; items: ContactCard[] }> {
+  const groups = new Map<string, ContactCard[]>();
+  for (const c of cards) {
+    const letter = contactLetter(c);
+    const items = groups.get(letter);
+    if (items) items.push(c);
+    else groups.set(letter, [c]);
+  }
+  return [...groups].map(([letter, items]) => ({ letter, items }));
+}
+
 export function formatAddressLines(a: { components?: Array<{ kind: string; value: string }>; full?: string }): string[] {
   if (a.full) return a.full.split(/\n/);
   const get = (k: string) =>
